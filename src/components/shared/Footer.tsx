@@ -226,7 +226,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-left">
           <p className="text-sm text-slate-500">
-            © {new Date().getFullYear()} MentorLagbe. All rights reserved.
+          © 2026 MentorLagbe. All rights reserved.
           </p>
 
           <p className="text-sm text-slate-500">
