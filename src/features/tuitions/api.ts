@@ -1,4 +1,5 @@
-﻿import { apiRequest } from "@/services/api";
+﻿
+import { apiRequest } from "@/services/api";
 
 import type {
   PendingTuitionsResponse,
@@ -20,7 +21,17 @@ export function getTuitions() {
   });
 }
 
-// Get all pending tuition posts for admin review.
+// Get details of one approved and active tuition.
+export function getTuitionById(tuitionId: string) {
+  return apiRequest<{ success: boolean; data: Tuition }>(
+    `/api/tuitions/${tuitionId}`,
+    {
+      method: "GET",
+    },
+  );
+}
+
+// Get pending tuition posts for Admin Dashboard.
 export function getPendingTuitions(token: string) {
   return apiRequest<PendingTuitionsResponse>(
     "/api/tuitions/admin/pending",

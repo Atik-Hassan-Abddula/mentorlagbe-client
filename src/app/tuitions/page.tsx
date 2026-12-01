@@ -1,4 +1,5 @@
-﻿"use client";
+﻿
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -259,6 +260,14 @@ export default function TuitionsPage() {
                         {tuition.description}
                       </p>
                     </div>
+
+                    {/* View Details Button */}
+                    <Link
+                      href={`/tuitions/${tuition._id}`}
+                      className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-700"
+                    >
+                      View Details
+                    </Link>
                   </div>
                 </article>
               ))}
