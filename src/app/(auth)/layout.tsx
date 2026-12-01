@@ -78,7 +78,7 @@ export default function AuthLayout({
             </p>
           </div>
 
-          <div className="w-full max-w-md">{children}</div>
+          <div className="auth-animated-border w-full max-w-md">{children}</div>
 
           <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-slate-500">
             <ShieldCheck className="size-3.5" aria-hidden="true" />

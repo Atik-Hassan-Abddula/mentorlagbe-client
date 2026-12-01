@@ -1,9 +1,11 @@
+
 "use client";
 
 import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, LoaderCircle } from "lucide-react";
+
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,10 +20,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+
 import { apiRequest } from "@/services/api";
 import { useAuth } from "../use-auth";
 import { getSignupErrorDetails } from "../auth-errors";
-import { showSignupErrorToast, showSignupSuccessToast } from "../auth-toast";
+import {
+  showSignupErrorToast,
+  showSignupSuccessToast,
+} from "../auth-toast";
 import { getDashboardPathForRole } from "../redirect-paths";
 import {
   SIGNUP_ROLES,
@@ -36,10 +42,13 @@ import {
   type SignupFormValues,
 } from "../signup-validation";
 import type { AuthUser } from "../types";
+
 import { PasswordField } from "./password-field";
 import { RoleSwitch } from "./role-switch";
 
-type SignupUser = Omit<AuthUser, "role"> & { role: SignupRole };
+type SignupUser = Omit<AuthUser, "role"> & {
+  role: SignupRole;
+};
 
 type SignupResponse = {
   token: string;
@@ -62,10 +71,18 @@ export function SignupForm({ role }: { role: SignupRole }) {
   const { setAuthenticatedUser } = useAuth();
   const formId = useId();
 
-  const [values, setValues] = useState<SignupFormValues>(INITIAL_VALUES);
-  const [errors, setErrors] = useState<SignupFormErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [values, setValues] =
+    useState<SignupFormValues>(INITIAL_VALUES);
+
+  const [errors, setErrors] =
+    useState<SignupFormErrors>({});
+
+  const [formError, setFormError] =
+    useState<string | null>(null);
+
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
+
   const submittingRef = useRef(false);
 
   function fieldId(field: SignupField) {
@@ -80,13 +97,18 @@ export function SignupForm({ role }: { role: SignupRole }) {
     field: K,
     value: SignupFormValues[K],
   ) {
-    setValues((previous) => ({ ...previous, [field]: value }));
+    setValues((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+
     setErrors((previous) => {
       if (!previous[field] && field !== "password") {
         return previous;
       }
 
       const next = { ...previous };
+
       delete next[field];
 
       if (field === "password") {
@@ -95,6 +117,7 @@ export function SignupForm({ role }: { role: SignupRole }) {
 
       return next;
     });
+
     setFormError(null);
   }
 
@@ -114,7 +137,9 @@ export function SignupForm({ role }: { role: SignupRole }) {
     });
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
 
     if (submittingRef.current) {
@@ -124,12 +149,14 @@ export function SignupForm({ role }: { role: SignupRole }) {
     setFormError(null);
 
     const nextErrors = validateSignup(values);
+
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
 
       const firstInvalidField = SIGNUP_FIELD_ORDER.find(
         (field) => nextErrors[field],
       );
+
       if (firstInvalidField) {
         focusField(firstInvalidField);
       }
@@ -141,22 +168,26 @@ export function SignupForm({ role }: { role: SignupRole }) {
     setIsSubmitting(true);
 
     try {
-      const response = await apiRequest<SignupResponse>(config.endpoint, {
-        method: "POST",
-        credentials: "include",
-        body: {
-          name: values.name.trim(),
-          email: values.email.trim(),
-          password: values.password,
+      const response = await apiRequest<SignupResponse>(
+        config.endpoint,
+        {
+          method: "POST",
+          credentials: "include",
+          body: {
+            name: values.name.trim(),
+            email: values.email.trim(),
+            password: values.password,
+          },
         },
-      });
+      );
 
-      // The backend sets the Better Auth cookie and returns the application
-      // JWT in the same response. Adopt it only after the provider confirms
-      // the active session, so auth state can never drift from the cookie.
       let adopted = false;
+
       try {
-        adopted = await setAuthenticatedUser(response.token, response.user);
+        adopted = await setAuthenticatedUser(
+          response.token,
+          response.user,
+        );
       } catch {
         adopted = false;
       }
@@ -164,19 +195,31 @@ export function SignupForm({ role }: { role: SignupRole }) {
       if (!adopted) {
         const message =
           "Your account was created, but we couldn't establish your session. Please sign in or refresh the page.";
+
         setFormError(message);
-        showSignupErrorToast("Session Verification Failed", message);
+
+        showSignupErrorToast(
+          "Session Verification Failed",
+          message,
+        );
+
         return;
       }
 
       showSignupSuccessToast();
 
-      // The server decides the role; never redirect from the page's role prop.
-      router.push(getDashboardPathForRole(response.user.role));
+      router.push(
+        getDashboardPathForRole(response.user.role),
+      );
     } catch (error: unknown) {
       const details = getSignupErrorDetails(error);
+
       setFormError(details.description);
-      showSignupErrorToast(details.title, details.description);
+
+      showSignupErrorToast(
+        details.title,
+        details.description,
+      );
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -188,20 +231,23 @@ export function SignupForm({ role }: { role: SignupRole }) {
   const termsErrorId = `${fieldId("acceptedTerms")}-error`;
 
   return (
-    <Card className="w-full gap-0 overflow-hidden rounded-2xl border-0 bg-white py-0 shadow-xl shadow-slate-900/[0.05] ring-1 ring-slate-200/80">
+    <Card className="w-full border border-slate-200 bg-white text-slate-900 shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">
       <CardHeader className="gap-3 px-6 pt-7 pb-0 sm:px-8 sm:pt-8">
         <div className="flex items-center gap-3">
           <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-100">
             <Icon className="size-5" aria-hidden="true" />
           </span>
+
           <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-primary ring-1 ring-blue-100">
             {config.label}
           </span>
         </div>
-        <CardTitle className="text-2xl font-semibold leading-tight tracking-tight text-slate-900">
+
+        <CardTitle className="text-2xl font-semibold leading-tight tracking-tight text-slate-900 dark:text-slate-100">
           <h1>{config.title}</h1>
         </CardTitle>
-        <CardDescription className="text-sm leading-6 text-slate-500">
+
+        <CardDescription className="text-sm leading-6 text-slate-500 dark:text-slate-400">
           {config.description}
         </CardDescription>
       </CardHeader>
@@ -221,15 +267,26 @@ export function SignupForm({ role }: { role: SignupRole }) {
               className="border-destructive/25 bg-destructive/5"
             >
               <AlertCircle aria-hidden="true" />
-              <AlertTitle>We couldn&apos;t complete your signup</AlertTitle>
-              <AlertDescription>{formError}</AlertDescription>
+
+              <AlertTitle>
+                We couldn&apos;t complete your signup
+              </AlertTitle>
+
+              <AlertDescription>
+                {formError}
+              </AlertDescription>
             </Alert>
           ) : null}
 
+          {/* Full Name */}
           <div className="space-y-2">
-            <Label htmlFor={fieldId("name")} className="text-slate-700">
+            <Label
+              htmlFor={fieldId("name")}
+              className="text-slate-700 dark:text-slate-300"
+            >
               Full name
             </Label>
+
             <Input
               id={fieldId("name")}
               name="name"
@@ -242,11 +299,16 @@ export function SignupForm({ role }: { role: SignupRole }) {
               maxLength={100}
               disabled={isSubmitting}
               aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? nameErrorId : undefined}
-              onChange={(event) => updateField("name", event.target.value)}
+              aria-describedby={
+                errors.name ? nameErrorId : undefined
+              }
+              onChange={(event) =>
+                updateField("name", event.target.value)
+              }
               onBlur={() => handleBlur("name")}
               className="h-11 bg-white text-base shadow-xs placeholder:text-slate-500 md:text-sm"
             />
+
             {errors.name ? (
               <p
                 id={nameErrorId}
@@ -258,10 +320,15 @@ export function SignupForm({ role }: { role: SignupRole }) {
             ) : null}
           </div>
 
+          {/* Email */}
           <div className="space-y-2">
-            <Label htmlFor={fieldId("email")} className="text-slate-700">
+            <Label
+              htmlFor={fieldId("email")}
+              className="text-slate-700 dark:text-slate-300"
+            >
               Email address
             </Label>
+
             <Input
               id={fieldId("email")}
               name="email"
@@ -275,11 +342,16 @@ export function SignupForm({ role }: { role: SignupRole }) {
               required
               disabled={isSubmitting}
               aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? emailErrorId : undefined}
-              onChange={(event) => updateField("email", event.target.value)}
+              aria-describedby={
+                errors.email ? emailErrorId : undefined
+              }
+              onChange={(event) =>
+                updateField("email", event.target.value)
+              }
               onBlur={() => handleBlur("email")}
               className="h-11 bg-white text-base shadow-xs placeholder:text-slate-500 md:text-sm"
             />
+
             {errors.email ? (
               <p
                 id={emailErrorId}
@@ -291,6 +363,7 @@ export function SignupForm({ role }: { role: SignupRole }) {
             ) : null}
           </div>
 
+          {/* Password */}
           <PasswordField
             id={fieldId("password")}
             name="password"
@@ -302,10 +375,13 @@ export function SignupForm({ role }: { role: SignupRole }) {
             maxLength={128}
             error={errors.password}
             disabled={isSubmitting}
-            onChange={(value) => updateField("password", value)}
+            onChange={(value) =>
+              updateField("password", value)
+            }
             onBlur={() => handleBlur("password")}
           />
 
+          {/* Confirm Password */}
           <PasswordField
             id={fieldId("confirmPassword")}
             name="confirmPassword"
@@ -317,10 +393,13 @@ export function SignupForm({ role }: { role: SignupRole }) {
             maxLength={128}
             error={errors.confirmPassword}
             disabled={isSubmitting}
-            onChange={(value) => updateField("confirmPassword", value)}
+            onChange={(value) =>
+              updateField("confirmPassword", value)
+            }
             onBlur={() => handleBlur("confirmPassword")}
           />
 
+          {/* Terms and Conditions */}
           <div className="space-y-1.5">
             <div className="flex items-start gap-3">
               <Checkbox
@@ -329,29 +408,38 @@ export function SignupForm({ role }: { role: SignupRole }) {
                 disabled={isSubmitting}
                 aria-invalid={Boolean(errors.acceptedTerms)}
                 aria-describedby={
-                  errors.acceptedTerms ? termsErrorId : undefined
+                  errors.acceptedTerms
+                    ? termsErrorId
+                    : undefined
                 }
                 onCheckedChange={(checked) =>
-                  updateField("acceptedTerms", checked === true)
+                  updateField(
+                    "acceptedTerms",
+                    checked === true,
+                  )
                 }
-                onBlur={() => handleBlur("acceptedTerms")}
+                onBlur={() =>
+                  handleBlur("acceptedTerms")
+                }
                 className="mt-0.5"
               />
+
               <Label
                 htmlFor={fieldId("acceptedTerms")}
-                className="text-sm font-normal leading-5 text-slate-600"
+                className="text-sm font-normal leading-5 text-slate-600 dark:text-slate-300"
               >
                 I agree to the{" "}
-                <span className="font-medium text-slate-800">
+                <span className="font-medium text-slate-800 dark:text-slate-100">
                   Terms and Conditions
                 </span>{" "}
                 and{" "}
-                <span className="font-medium text-slate-800">
+                <span className="font-medium text-slate-800 dark:text-slate-100">
                   Privacy Policy
                 </span>
                 .
               </Label>
             </div>
+
             {errors.acceptedTerms ? (
               <p
                 id={termsErrorId}
@@ -363,6 +451,7 @@ export function SignupForm({ role }: { role: SignupRole }) {
             ) : null}
           </div>
 
+          {/* Submit Button */}
           <Button
             type="submit"
             disabled={isSubmitting}
@@ -380,15 +469,19 @@ export function SignupForm({ role }: { role: SignupRole }) {
             ) : (
               <>
                 {config.submitLabel}
-                <ArrowRight className="size-4" aria-hidden="true" />
+
+                <ArrowRight
+                  className="size-4"
+                  aria-hidden="true"
+                />
               </>
             )}
           </Button>
         </form>
       </CardContent>
 
-      <CardFooter className="mt-6 flex-col gap-4 border-t border-slate-100 bg-slate-50/70 px-6 py-5 sm:px-8">
-        <p className="text-sm text-slate-500">
+      <CardFooter className="mt-6 flex-col gap-4 border-t border-slate-100 bg-slate-50/70 px-6 py-5 dark:border-slate-800 dark:bg-slate-900/50 sm:px-8">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Already have an account?{" "}
           <Link
             href="/login"
@@ -397,8 +490,10 @@ export function SignupForm({ role }: { role: SignupRole }) {
             Sign In
           </Link>
         </p>
-        <Separator className="bg-slate-200" />
-        <p className="text-sm text-slate-500">
+
+        <Separator className="bg-slate-200 dark:bg-slate-700" />
+
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           {config.switchPrompt}{" "}
           <Link
             href={config.switchHref}

@@ -1,0 +1,44 @@
+﻿import { apiRequest } from "@/services/api";
+
+import type {
+  ApplicationListResponse,
+  ApplicationResponse,
+  CreateApplicationInput,
+  UpdateApplicationStatusInput,
+} from "./types";
+
+// Get applications for the authenticated user.
+export function getApplications(token: string) {
+  return apiRequest<ApplicationListResponse>("/api/applications", {
+    method: "GET",
+    token,
+  });
+}
+
+// Submit a new tuition application.
+export function createApplication(
+  input: CreateApplicationInput,
+  token: string,
+) {
+  return apiRequest<ApplicationResponse>("/api/applications", {
+    method: "POST",
+    body: input,
+    token,
+  });
+}
+
+// Accept or reject a student application.
+export function updateApplicationStatus(
+  applicationId: string,
+  input: UpdateApplicationStatusInput,
+  token: string,
+) {
+  return apiRequest<ApplicationResponse>(
+    `/api/applications/${applicationId}/status`,
+    {
+      method: "PATCH",
+      body: input,
+      token,
+    },
+  );
+}

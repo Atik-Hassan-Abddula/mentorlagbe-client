@@ -128,3 +128,82 @@
     @apply font-sans;
   }
 }
+
+
+
+/*
+/* MentorLagbe - Premium Teal Animated Border */
+
+.auth-animated-border {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 3px;
+  border-radius: 19px;
+  background: #0d9488;
+  box-shadow: 0 0 16px rgb(13 148 136 / 25%);
+}
+
+.auth-animated-border::before {
+  content: "";
+  position: absolute;
+  inset: -150%;
+  z-index: -1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    #0d9488 45deg,
+    #14b8a6 110deg,
+    #5eead4 160deg,
+    transparent 200deg,
+    #14b8a6 260deg,
+    #0d9488 320deg,
+    transparent 360deg
+  );
+  animation: auth-border-spin 3s linear infinite;
+}
+
+.auth-animated-border > * {
+  position: relative;
+  z-index: 1;
+  border-radius: 16px;
+}
+
+@keyframes auth-border-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Dark Mode - Brighter Neon Teal */
+
+.dark .auth-animated-border {
+  background: #2dd4bf;
+  box-shadow:
+    0 0 12px rgb(45 212 191 / 65%),
+    0 0 25px rgb(45 212 191 / 40%),
+    0 0 40px rgb(20 184 166 / 25%);
+}
+
+.dark .auth-animated-border::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    #2dd4bf 45deg,
+    #5eead4 110deg,
+    #ccfbf1 160deg,
+    transparent 200deg,
+    #5eead4 260deg,
+    #2dd4bf 320deg,
+    transparent 360deg
+  );
+  filter: brightness(1.2);
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-animated-border::before {
+    animation: none;
+  }
+}
