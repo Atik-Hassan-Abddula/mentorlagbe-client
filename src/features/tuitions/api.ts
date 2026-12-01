@@ -4,7 +4,21 @@ import type {
   PendingTuitionsResponse,
   TuitionApprovalInput,
   TuitionApprovalResponse,
+  Tuition,
 } from "./types";
+
+export interface TuitionsResponse {
+  success: boolean;
+  results: number;
+  data: Tuition[];
+}
+
+// Get all approved and active public tuition posts.
+export function getTuitions() {
+  return apiRequest<TuitionsResponse>("/api/tuitions", {
+    method: "GET",
+  });
+}
 
 // Get all pending tuition posts for admin review.
 export function getPendingTuitions(token: string) {
