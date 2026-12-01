@@ -241,7 +241,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const tokenMatches = tokenState.status !== "idle" && tokenState.requestKey === requestKey;
   const hasSession = sessionKey !== null;
 
-  const user = tokenState.status === "ready" && tokenMatches ? tokenState.user : null;
+  const tokenUser =
+    tokenState.status === "ready" && tokenMatches ? tokenState.user : null;
+  const sessionImage = session?.user?.image ?? null;
+  const user = useMemo<AuthUser | null>(() => {
+    if (!tokenUser) {
+      return null;
+    }
+
+    return {
+      ...tokenUser,
+      image: tokenUser.image ?? sessionImage,
+    };
+  }, [sessionImage, tokenUser]);
   const token = tokenState.status === "ready" && tokenMatches ? tokenState.token : null;
   const tokenError =
     tokenState.status === "error" && tokenMatches ? tokenState.message : null;

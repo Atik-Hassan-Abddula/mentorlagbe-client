@@ -14,7 +14,7 @@ export function BrandMark({ className }: { className?: string }) {
       <span className="flex size-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/25">
         <GraduationCap className="size-5" aria-hidden="true" />
       </span>
-      <span className="text-lg font-semibold tracking-tight text-slate-900">
+      <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">
         MentorLagbe
       </span>
     </Link>

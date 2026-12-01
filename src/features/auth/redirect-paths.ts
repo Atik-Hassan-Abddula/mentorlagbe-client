@@ -9,5 +9,9 @@ export function getDashboardPathForRole(role: UserRole | null): string {
     return "/dashboard/tutor";
   }
 
+  if (role === "admin") {
+    return "/dashboard/admin";
+  }
+
   return "/";
 }
