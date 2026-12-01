@@ -1,3 +1,4 @@
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -40,8 +41,6 @@ async function readErrorMessage(response: Response): Promise<string> {
       const code = typeof error === "string" ? error.trim() : "";
       const text = typeof message === "string" ? message.trim() : "";
 
-      // The backend sends `{ error: <code>, message: <text> }`. Include both
-      // when they add different information, e.g. "UNAUTHORIZED (NO_ACTIVE_SESSION)".
       if (text && code && code !== "APP_ERROR" && code !== text) {
         return `${text} (${code})`;
       }
@@ -76,7 +75,15 @@ export async function apiRequest<T>(
     requestHeaders.set("Authorization", `Bearer ${token}`);
   }
 
+  // Temporary debug: never log the actual JWT.
+  console.log("API Request Debug:", {
+    path,
+    hasToken: Boolean(token),
+    hasAuthorizationHeader: requestHeaders.has("Authorization"),
+  });
+
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+
   const response = await fetch(`${apiUrl}${normalizedPath}`, {
     ...rest,
     credentials: rest.credentials ?? "include",

@@ -1,4 +1,5 @@
-﻿"use client";
+﻿
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -67,6 +68,18 @@ export function AdminDashboard() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
+  // Debug authentication state without exposing the actual token.
+  useEffect(() => {
+    console.log("Admin Auth Debug:", {
+      isAuthenticated,
+      role,
+      isLoading,
+      hasToken: Boolean(token),
+      tokenLength: token?.length ?? 0,
+    });
+  }, [isAuthenticated, role, isLoading, token]);
+
+  // Protect the Admin Dashboard.
   useEffect(() => {
     if (isLoading) return;
 
@@ -90,16 +103,38 @@ export function AdminDashboard() {
     }
   }, [isAuthenticated, isLoading, role, router]);
 
+  // Load pending tuition posts.
   const loadTuitions = useCallback(async () => {
-    if (!token) return;
+    console.log("Admin Tuition Debug: loadTuitions() started.", {
+      hasToken: Boolean(token),
+    });
+
+    if (!token) {
+      console.error("Admin Tuition Debug: Token is missing.");
+
+      setError("Authentication token is missing. Please sign in again.");
+      setIsFetching(false);
+      return;
+    }
 
     setIsFetching(true);
     setError(null);
 
     try {
+      console.log("Admin Tuition Debug: Calling pending tuition API.");
+
       const response = await getPendingTuitions(token);
+
+      console.log("Admin Tuition API Success:", {
+        success: response.success,
+        results: response.results,
+        dataLength: response.data?.length ?? 0,
+      });
+
       setTuitions(response.data);
     } catch (err) {
+      console.error("Admin Tuition API Error:", err);
+
       setError(
         err instanceof Error
           ? err.message
@@ -110,17 +145,44 @@ export function AdminDashboard() {
     }
   }, [token]);
 
+  // Trigger pending tuition API after admin authentication is ready.
   useEffect(() => {
-    if (!isLoading && isAuthenticated && role === "admin" && token) {
-      void loadTuitions();
+    console.log("Admin Tuition Effect Debug:", {
+      isAuthenticated,
+      role,
+      isLoading,
+      hasToken: Boolean(token),
+    });
+
+    if (isLoading) {
+      console.log("Admin Tuition Debug: Still loading authentication.");
+      return;
+    }
+
+    if (isAuthenticated && role === "admin") {
+      if (token) {
+        console.log("Admin Tuition Debug: Calling loadTuitions().");
+        void loadTuitions();
+      } else {
+        console.error("Admin Tuition Debug: Token is missing.");
+
+        setError("Authentication token is missing. Please sign in again.");
+        setIsFetching(false);
+      }
+    } else {
+      console.warn("Admin Tuition Debug: Admin access condition not met.");
     }
   }, [isAuthenticated, isLoading, role, token, loadTuitions]);
 
+  // Approve or reject a tuition post.
   const handleApproval = async (
     tuitionId: string,
     status: "approved" | "rejected",
   ) => {
-    if (!token) return;
+    if (!token) {
+      setActionError("Authentication token is missing. Please sign in again.");
+      return;
+    }
 
     setProcessingId(tuitionId);
     setActionError(null);
@@ -385,7 +447,11 @@ export function AdminDashboard() {
                       }
                       className="flex-1 gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
                     >
-                      <XCircle className="size-4" />
+                      {processingId === tuition._id ? (
+                        <LoaderCircle className="size-4 animate-spin" />
+                      ) : (
+                        <XCircle className="size-4" />
+                      )}
                       Reject
                     </Button>
                   </CardFooter>

@@ -1,6 +1,7 @@
-﻿"use client";
+﻿
+"use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
@@ -11,7 +12,10 @@ import {
   LoaderCircle,
   LogOut,
   Mail,
+  MapPin,
   Phone,
+  PlusCircle,
+  Send,
   UserRoundCheck,
   XCircle,
 } from "lucide-react";
@@ -43,7 +47,43 @@ import type {
   TuitionApplication,
 } from "@/features/applications/types";
 
+import { apiRequest } from "@/services/api";
+
 export type DashboardRole = Extract<UserRole, "student" | "tutor">;
+
+type TuitionForm = {
+  title: string;
+  subject: string;
+  classLevel: string;
+  mode: "Online" | "Offline";
+  location: string;
+  monthlyFee: string;
+  daysPerWeek: string;
+  bannerImage: string;
+  description: string;
+};
+
+const initialTuitionForm: TuitionForm = {
+  title: "",
+  subject: "",
+  classLevel: "",
+  mode: "Online",
+  location: "",
+  monthlyFee: "",
+  daysPerWeek: "3",
+  bannerImage: "",
+  description: "",
+};
+
+type CreateTuitionResponse = {
+  success: boolean;
+  message: string;
+  data: {
+    _id: string;
+    title: string;
+    approvalStatus: "pending" | "approved" | "rejected";
+  };
+};
 
 function isDashboardRole(role: UserRole | null): role is DashboardRole {
   return role === "student" || role === "tutor";
@@ -93,6 +133,14 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
+  // Tuition creation form state.
+  const [tuitionForm, setTuitionForm] =
+    useState<TuitionForm>(initialTuitionForm);
+  const [isCreatingTuition, setIsCreatingTuition] = useState(false);
+  const [tuitionError, setTuitionError] = useState<string | null>(null);
+  const [tuitionSuccess, setTuitionSuccess] = useState<string | null>(null);
+
+  // Protect dashboard routes.
   useEffect(() => {
     if (isLoading) return;
 
@@ -110,6 +158,7 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
     }
   }, [currentRole, isAuthenticated, isLoading, role, router]);
 
+  // Load student or tutor applications.
   const loadApplications = useCallback(async () => {
     if (!token) return;
 
@@ -136,6 +185,92 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
     }
   }, [currentRole, isAuthenticated, isLoading, role, token, loadApplications]);
 
+  // Update tuition form fields.
+  const handleTuitionChange = (
+    field: keyof TuitionForm,
+    value: string,
+  ) => {
+    setTuitionForm((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+
+    setTuitionError(null);
+    setTuitionSuccess(null);
+  };
+
+  // Create a new tuition post.
+  const handleCreateTuition = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!token) {
+      setTuitionError("Authentication token is missing. Please sign in again.");
+      return;
+    }
+
+    const monthlyFee = Number(tuitionForm.monthlyFee);
+    const daysPerWeek = Number(tuitionForm.daysPerWeek);
+
+    if (!Number.isFinite(monthlyFee) || monthlyFee <= 0) {
+      setTuitionError("Please enter a valid monthly fee.");
+      return;
+    }
+
+    if (
+      !Number.isInteger(daysPerWeek) ||
+      daysPerWeek < 1 ||
+      daysPerWeek > 7
+    ) {
+      setTuitionError("Days per week must be between 1 and 7.");
+      return;
+    }
+
+    const input = {
+      title: tuitionForm.title.trim(),
+      subject: tuitionForm.subject.trim(),
+      classLevel: tuitionForm.classLevel.trim(),
+      mode: tuitionForm.mode,
+      location: tuitionForm.location.trim(),
+      monthlyFee,
+      daysPerWeek,
+      ...(tuitionForm.bannerImage.trim()
+        ? { bannerImage: tuitionForm.bannerImage.trim() }
+        : {}),
+      description: tuitionForm.description.trim(),
+    };
+
+    setIsCreatingTuition(true);
+    setTuitionError(null);
+    setTuitionSuccess(null);
+
+    try {
+      const response = await apiRequest<CreateTuitionResponse>(
+        "/api/tuitions",
+        {
+          method: "POST",
+          body: input,
+          token,
+        },
+      );
+
+      setTuitionSuccess(
+        response.message ||
+          "Tuition created successfully. Waiting for admin approval.",
+      );
+
+      setTuitionForm(initialTuitionForm);
+    } catch (err) {
+      setTuitionError(
+        err instanceof Error
+          ? err.message
+          : "Could not create tuition. Please try again.",
+      );
+    } finally {
+      setIsCreatingTuition(false);
+    }
+  };
+
+  // Accept or reject a student application.
   const handleApplicationStatus = async (
     applicationId: string,
     status: "accepted" | "rejected",
@@ -206,11 +341,14 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
   return (
     <main className="flex-1 bg-slate-50 px-4 py-10 dark:bg-slate-950 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-8">
+        {/* Dashboard Header */}
         <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
           <div>
             <div className="mb-3 flex items-center gap-2 text-blue-600">
               <RoleIcon className="size-5" />
-              <span className="text-sm font-semibold">{roleLabel} Dashboard</span>
+              <span className="text-sm font-semibold">
+                {roleLabel} Dashboard
+              </span>
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
@@ -220,7 +358,7 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               {role === "student"
                 ? "Track your tuition applications and their current status."
-                : "Manage student applications for your tuition listings."}
+                : "Create tuition listings and manage student applications."}
             </p>
           </div>
 
@@ -240,6 +378,207 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
           </Button>
         </section>
 
+        {/* Tutor: Create Tuition */}
+        {role === "tutor" && (
+          <section>
+            <Card className="overflow-hidden rounded-2xl border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <CardHeader className="border-b border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+                    <PlusCircle className="size-6" />
+                  </span>
+
+                  <div>
+                    <CardTitle className="text-xl text-slate-900 dark:text-white">
+                      Add New Tuition
+                    </CardTitle>
+                    <CardDescription className="mt-1">
+                      Create a tuition listing for students to discover.
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-5 sm:p-6">
+                <form onSubmit={handleCreateTuition} className="space-y-5">
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <FormField label="Tuition Title" required>
+                      <input
+                        required
+                        minLength={3}
+                        value={tuitionForm.title}
+                        onChange={(event) =>
+                          handleTuitionChange("title", event.target.value)
+                        }
+                        placeholder="e.g. Math Tutor Needed for Class 9"
+                        className={inputClass}
+                      />
+                    </FormField>
+
+                    <FormField label="Subject" required>
+                      <input
+                        required
+                        minLength={2}
+                        value={tuitionForm.subject}
+                        onChange={(event) =>
+                          handleTuitionChange("subject", event.target.value)
+                        }
+                        placeholder="e.g. Mathematics"
+                        className={inputClass}
+                      />
+                    </FormField>
+
+                    <FormField label="Class Level" required>
+                      <input
+                        required
+                        value={tuitionForm.classLevel}
+                        onChange={(event) =>
+                          handleTuitionChange("classLevel", event.target.value)
+                        }
+                        placeholder="e.g. Class 9"
+                        className={inputClass}
+                      />
+                    </FormField>
+
+                    <FormField label="Tuition Mode" required>
+                      <select
+                        required
+                        value={tuitionForm.mode}
+                        onChange={(event) =>
+                          handleTuitionChange("mode", event.target.value)
+                        }
+                        className={inputClass}
+                      >
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                      </select>
+                    </FormField>
+
+                    <FormField label="Location" required>
+                      <input
+                        required
+                        minLength={2}
+                        value={tuitionForm.location}
+                        onChange={(event) =>
+                          handleTuitionChange("location", event.target.value)
+                        }
+                        placeholder="e.g. Gazipur, Bangladesh"
+                        className={inputClass}
+                      />
+                    </FormField>
+
+                    <FormField label="Monthly Fee (৳)" required>
+                      <input
+                        required
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={tuitionForm.monthlyFee}
+                        onChange={(event) =>
+                          handleTuitionChange("monthlyFee", event.target.value)
+                        }
+                        placeholder="e.g. 5000"
+                        className={inputClass}
+                      />
+                    </FormField>
+
+                    <FormField label="Days Per Week" required>
+                      <select
+                        required
+                        value={tuitionForm.daysPerWeek}
+                        onChange={(event) =>
+                          handleTuitionChange("daysPerWeek", event.target.value)
+                        }
+                        className={inputClass}
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                          <option key={day} value={day}>
+                            {day} {day === 1 ? "day" : "days"}
+                          </option>
+                        ))}
+                      </select>
+                    </FormField>
+
+                    <FormField label="Banner Image URL (Optional)">
+                      <input
+                        type="url"
+                        value={tuitionForm.bannerImage}
+                        onChange={(event) =>
+                          handleTuitionChange("bannerImage", event.target.value)
+                        }
+                        placeholder="https://example.com/image.jpg"
+                        className={inputClass}
+                      />
+                    </FormField>
+                  </div>
+
+                  <FormField label="Description" required>
+                    <textarea
+                      required
+                      minLength={10}
+                      rows={5}
+                      value={tuitionForm.description}
+                      onChange={(event) =>
+                        handleTuitionChange("description", event.target.value)
+                      }
+                      placeholder="Describe the tuition requirements, subjects, schedule and other important details..."
+                      className={`${inputClass} resize-y`}
+                    />
+                  </FormField>
+
+                  {tuitionError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                    >
+                      {tuitionError}
+                    </div>
+                  )}
+
+                  {tuitionSuccess && (
+                    <div
+                      role="status"
+                      className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                    >
+                      <div className="flex items-center gap-2 font-semibold">
+                        <CheckCircle2 className="size-5 shrink-0" />
+                        Tuition submitted successfully!
+                      </div>
+                      <p className="mt-1">{tuitionSuccess}</p>
+                      <p className="mt-1">
+                        Your post is waiting for admin approval.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="flex flex-col justify-between gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:items-center">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Your tuition will be reviewed by an admin before
+                      appearing publicly.
+                    </p>
+
+                    <Button
+                      type="submit"
+                      disabled={isCreatingTuition}
+                      className="gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                    >
+                      {isCreatingTuition ? (
+                        <LoaderCircle className="size-4 animate-spin" />
+                      ) : (
+                        <Send className="size-4" />
+                      )}
+                      {isCreatingTuition
+                        ? "Submitting..."
+                        : "Submit Tuition"}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </section>
+        )}
+
+        {/* Application Summary */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <SummaryCard
             title="Total Applications"
@@ -263,6 +602,7 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
           />
         </section>
 
+        {/* Applications */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -479,6 +819,29 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
         </section>
       </div>
     </main>
+  );
+}
+
+const inputClass =
+  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:ring-blue-950";
+
+function FormField({
+  label,
+  required,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+        {label}
+        {required && <span className="ml-1 text-red-500">*</span>}
+      </label>
+      {children}
+    </div>
   );
 }
 

@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -40,16 +41,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refetch,
   } = authClient.useSession();
 
-  // The Better Auth session is the source of truth. The session id changes
-  // when the user signs in again, so it also guards against reusing a stale
-  // application JWT from a previous session.
   const sessionKey =
     session?.session?.id ?? session?.user?.id ?? null;
 
-  const [tokenState, setTokenState] = useState<TokenState>({ status: "idle" });
+  const [tokenState, setTokenState] = useState<TokenState>({
+    status: "idle",
+  });
+
   const [retryCount, setRetryCount] = useState(0);
+
   const requestedKeyRef = useRef<string | null>(null);
+
   const inFlightTokenRef = useRef<InFlightTokenRequest | null>(null);
+
   const readyTokenRef = useRef<{
     requestKey: string;
     token: string;
@@ -58,58 +62,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const requestKey = sessionKey ? `${sessionKey}:${retryCount}` : null;
 
-  const exchangeToken = useCallback((targetKey: string): Promise<TokenResponse> => {
-    if (readyTokenRef.current?.requestKey === targetKey) {
-      return Promise.resolve({
-        token: readyTokenRef.current.token,
-        user: readyTokenRef.current.user,
-      });
-    }
-
-    if (inFlightTokenRef.current?.requestKey === targetKey) {
-      return inFlightTokenRef.current.promise;
-    }
-
-    requestedKeyRef.current = targetKey;
-
-    const promise = apiRequest<TokenResponse>("/api/auth/token", {
-      credentials: "include",
-      cache: "no-store",
-    })
-      .then((data) => {
-        readyTokenRef.current = {
-          requestKey: targetKey,
-          token: data.token,
-          user: data.user,
-        };
-        setTokenState({
-          status: "ready",
-          requestKey: targetKey,
-          token: data.token,
-          user: data.user,
+  const exchangeToken = useCallback(
+    (targetKey: string): Promise<TokenResponse> => {
+      if (readyTokenRef.current?.requestKey === targetKey) {
+        return Promise.resolve({
+          token: readyTokenRef.current.token,
+          user: readyTokenRef.current.user,
         });
-        return data;
-      })
-      .finally(() => {
-        if (inFlightTokenRef.current?.requestKey === targetKey) {
-          inFlightTokenRef.current = null;
-        }
-      });
+      }
 
-    inFlightTokenRef.current = { requestKey: targetKey, promise };
-    return promise;
-  }, []);
+      if (inFlightTokenRef.current?.requestKey === targetKey) {
+        return inFlightTokenRef.current.promise;
+      }
+
+      requestedKeyRef.current = targetKey;
+
+      const promise = apiRequest<TokenResponse>("/api/auth/token", {
+        credentials: "include",
+        cache: "no-store",
+      })
+        .then((data) => {
+          readyTokenRef.current = {
+            requestKey: targetKey,
+            token: data.token,
+            user: data.user,
+          };
+
+          setTokenState({
+            status: "ready",
+            requestKey: targetKey,
+            token: data.token,
+            user: data.user,
+          });
+
+          return data;
+        })
+        .finally(() => {
+          if (inFlightTokenRef.current?.requestKey === targetKey) {
+            inFlightTokenRef.current = null;
+          }
+        });
+
+      inFlightTokenRef.current = {
+        requestKey: targetKey,
+        promise,
+      };
+
+      return promise;
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!sessionKey || !requestKey) {
       requestedKeyRef.current = null;
       inFlightTokenRef.current = null;
       readyTokenRef.current = null;
+      setTokenState({ status: "idle" });
       return;
     }
 
-    // One token request per session key. This also prevents loops when the
-    // session hook re-renders or re-fetches the same session.
     if (requestedKeyRef.current === requestKey) {
       return;
     }
@@ -131,8 +143,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         message: getErrorMessage(error),
       });
 
-      // The session cookie was rejected or expired even though the client
-      // still had cached session data. Re-check it so the UI can sign out.
       if (error instanceof ApiError && error.status === 401) {
         void refetch();
       }
@@ -147,15 +157,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     requestedKeyRef.current = null;
     inFlightTokenRef.current = null;
     readyTokenRef.current = null;
+
+    setTokenState({ status: "idle" });
     setRetryCount((count) => count + 1);
+
     void refetch();
   }, [refetch]);
 
   const logout = useCallback(async () => {
     const result = await authClient.signOut();
 
-    // Better Auth resolves with `{ error }` instead of throwing by default.
-    // Leave in-memory auth state intact if server sign-out failed.
     if (result?.error) {
       throw new ApiError(
         result.error.message || "Could not invalidate the session.",
@@ -166,24 +177,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     requestedKeyRef.current = null;
     inFlightTokenRef.current = null;
     readyTokenRef.current = null;
+
     setTokenState({ status: "idle" });
   }, []);
 
   const syncSession = useCallback(async (): Promise<AuthUser | null> => {
-    const { data, error: sessionLookupError } = await authClient.getSession({
-      fetchOptions: { cache: "no-store" },
-    });
+    const { data, error: sessionLookupError } =
+      await authClient.getSession({
+        fetchOptions: { cache: "no-store" },
+      });
 
     if (sessionLookupError || !data?.session?.id) {
       requestedKeyRef.current = null;
       inFlightTokenRef.current = null;
       readyTokenRef.current = null;
+
       setTokenState({ status: "idle" });
+
       void refetch();
+
       return null;
     }
 
     const targetKey = `${data.session.id}:${retryCount}`;
+
     const tokenData = await exchangeToken(targetKey);
 
     await refetch();
@@ -193,21 +210,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const setAuthenticatedUser = useCallback(
     async (token: string, user: AuthUser): Promise<boolean> => {
-      // Signup sets the Better Auth cookie and returns the application JWT in
-      // the same response. Verify the cookie-backed session before adopting
-      // that JWT so the in-memory user cannot outlive or mismatch the session.
       if (typeof token !== "string" || token.trim().length === 0) {
         requestedKeyRef.current = null;
         inFlightTokenRef.current = null;
         readyTokenRef.current = null;
+
         setTokenState({ status: "idle" });
+
         void refetch();
+
         return false;
       }
 
-      const { data, error: sessionLookupError } = await authClient.getSession({
-        fetchOptions: { cache: "no-store" },
-      });
+      const { data, error: sessionLookupError } =
+        await authClient.getSession({
+          fetchOptions: { cache: "no-store" },
+        });
 
       const emailMatches =
         data?.user?.email?.trim().toLowerCase() ===
@@ -217,20 +235,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         requestedKeyRef.current = null;
         inFlightTokenRef.current = null;
         readyTokenRef.current = null;
+
         setTokenState({ status: "idle" });
+
         void refetch();
+
         return false;
       }
 
       const targetKey = `${data.session.id}:${retryCount}`;
+
       requestedKeyRef.current = targetKey;
       inFlightTokenRef.current = null;
-      readyTokenRef.current = { requestKey: targetKey, token, user };
-      setTokenState({ status: "ready", requestKey: targetKey, token, user });
 
-      // Bring useSession in sync with the cookie that signup just created.
-      // The effect above will see this request key and skip a duplicate
-      // /api/auth/token call.
+      readyTokenRef.current = {
+        requestKey: targetKey,
+        token,
+        user,
+      };
+
+      setTokenState({
+        status: "ready",
+        requestKey: targetKey,
+        token,
+        user,
+      });
+
       await refetch();
 
       return true;
@@ -238,12 +268,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refetch, retryCount],
   );
 
-  const tokenMatches = tokenState.status !== "idle" && tokenState.requestKey === requestKey;
+  const tokenMatches =
+    tokenState.status !== "idle" &&
+    tokenState.requestKey === requestKey;
+
   const hasSession = sessionKey !== null;
 
   const tokenUser =
-    tokenState.status === "ready" && tokenMatches ? tokenState.user : null;
+    tokenState.status === "ready" && tokenMatches
+      ? tokenState.user
+      : null;
+
   const sessionImage = session?.user?.image ?? null;
+
   const user = useMemo<AuthUser | null>(() => {
     if (!tokenUser) {
       return null;
@@ -254,18 +291,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       image: tokenUser.image ?? sessionImage,
     };
   }, [sessionImage, tokenUser]);
-  const token = tokenState.status === "ready" && tokenMatches ? tokenState.token : null;
+
+  const token =
+    tokenState.status === "ready" && tokenMatches
+      ? tokenState.token
+      : null;
+
   const tokenError =
-    tokenState.status === "error" && tokenMatches ? tokenState.message : null;
+    tokenState.status === "error" && tokenMatches
+      ? tokenState.message
+      : null;
+
   const error =
     tokenError ??
     (!hasSession && sessionError
       ? "Could not load the authentication session."
       : null);
 
-  const isLoading = isSessionPending || (hasSession && !tokenMatches);
+  const isLoading =
+    isSessionPending || (hasSession && !tokenMatches);
+
   const isAuthenticated =
-    hasSession && token !== null && token.length > 0 && user !== null;
+    hasSession &&
+    token !== null &&
+    token.length > 0 &&
+    user !== null;
+
+  // Temporary authentication debugging.
+  useEffect(() => {
+    console.log("AuthProvider State Debug:", {
+      hasSession,
+      tokenStateStatus: tokenState.status,
+      tokenMatches,
+      hasToken: Boolean(token),
+      hasUser: Boolean(user),
+      isSessionPending,
+    });
+  }, [
+    hasSession,
+    tokenState.status,
+    tokenMatches,
+    token,
+    user,
+    isSessionPending,
+  ]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -293,5 +362,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
