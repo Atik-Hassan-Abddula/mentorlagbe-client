@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -12,11 +13,15 @@ import {
   Menu,
   ShieldCheck,
   UserCog,
-  UserRoundCheck,
   X,
 } from "lucide-react";
+
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,6 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import {
   getDashboardPathForRole,
   useAuth,
@@ -56,8 +62,10 @@ function formatRoleLabel(role: UserRole | null): string {
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
+
   if (parts.length === 0) return "M";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
@@ -79,8 +87,10 @@ function isNavItemActive(
 
 export function SiteHeader() {
   const pathname = usePathname();
+
   const { user, role, isAuthenticated, isLoading } = useAuth();
   const { handleLogout, isLoggingOut } = useLogout();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [activeHash, setActiveHash] = useState("");
@@ -91,7 +101,9 @@ export function SiteHeader() {
     };
 
     syncHash();
+
     window.addEventListener("hashchange", syncHash);
+
     return () => {
       window.removeEventListener("hashchange", syncHash);
     };
@@ -108,6 +120,7 @@ export function SiteHeader() {
 
   async function onProfileSignOut(event: Event) {
     event.preventDefault();
+
     await handleLogout();
     setProfileMenuOpen(false);
   }
@@ -128,7 +141,12 @@ export function SiteHeader() {
           className="hidden items-center gap-1 lg:flex"
         >
           {PUBLIC_NAV_ITEMS.map((item) => {
-            const active = isNavItemActive(item.href, pathname, activeHash);
+            const active = isNavItemActive(
+              item.href,
+              pathname,
+              activeHash,
+            );
+
             return (
               <Link
                 key={item.href}
@@ -170,7 +188,10 @@ export function SiteHeader() {
                   className="h-9 gap-1.5 whitespace-nowrap text-slate-700 hover:bg-blue-50 hover:text-blue-700 dark:text-slate-200 dark:hover:bg-blue-950/60 dark:hover:text-blue-300"
                 >
                   <Link href={dashboardHref}>
-                    <LayoutDashboard className="size-4" aria-hidden="true" />
+                    <LayoutDashboard
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                     Dashboard
                   </Link>
                 </Button>
@@ -196,12 +217,15 @@ export function SiteHeader() {
                         {initials}
                       </AvatarFallback>
                     </Avatar>
+
                     <span className="max-w-28 truncate font-medium">
                       {user.name}
                     </span>
+
                     <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-950/80 dark:text-blue-300">
                       {roleLabel}
                     </span>
+
                     <ChevronDown
                       className="size-3.5 text-slate-400"
                       aria-hidden="true"
@@ -221,15 +245,18 @@ export function SiteHeader() {
                           {initials}
                         </AvatarFallback>
                       </Avatar>
+
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                             {user.name}
                           </p>
+
                           <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-950/80 dark:text-blue-300">
                             {roleLabel}
                           </span>
                         </div>
+
                         <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                           {user.email}
                         </p>
@@ -241,9 +268,15 @@ export function SiteHeader() {
 
                   {dashboardHref ? (
                     <DropdownMenuItem asChild>
-                      <Link href={dashboardHref} className="cursor-pointer">
+                      <Link
+                        href={dashboardHref}
+                        className="cursor-pointer"
+                      >
                         {role === "admin" ? (
-                          <ShieldCheck className="size-4" aria-hidden="true" />
+                          <ShieldCheck
+                            className="size-4"
+                            aria-hidden="true"
+                          />
                         ) : (
                           <LayoutDashboard
                             className="size-4"
@@ -256,8 +289,14 @@ export function SiteHeader() {
                   ) : null}
 
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard/profile" className="cursor-pointer">
-                      <UserCog className="size-4" aria-hidden="true" />
+                    <Link
+                      href="/dashboard/profile"
+                      className="cursor-pointer"
+                    >
+                      <UserCog
+                        className="size-4"
+                        aria-hidden="true"
+                      />
                       Update Profile
                     </Link>
                   </DropdownMenuItem>
@@ -276,8 +315,12 @@ export function SiteHeader() {
                         aria-hidden="true"
                       />
                     ) : (
-                      <LogOut className="size-4" aria-hidden="true" />
+                      <LogOut
+                        className="size-4"
+                        aria-hidden="true"
+                      />
                     )}
+
                     {isLoggingOut ? "Signing out..." : "Sign Out"}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -290,42 +333,21 @@ export function SiteHeader() {
                 variant="outline"
                 className="h-9 whitespace-nowrap border-slate-200 bg-white px-3.5 text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-slate-50"
               >
-                <Link href="/login">Sign In</Link>
+                <Link href="/sign-in">Sign In</Link>
               </Button>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    className="h-9 gap-1.5 whitespace-nowrap bg-blue-600 px-4 text-white shadow-xs hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
-                  >
-                    Sign Up
-                    <ChevronDown className="size-4" aria-hidden="true" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuLabel>Create an account</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/signup/student" className="cursor-pointer">
-                      <GraduationCap
-                        className="size-4 text-blue-600 dark:text-blue-400"
-                        aria-hidden="true"
-                      />
-                      Student Signup
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/signup/tutor" className="cursor-pointer">
-                      <UserRoundCheck
-                        className="size-4 text-blue-600 dark:text-blue-400"
-                        aria-hidden="true"
-                      />
-                      Tutor Signup
-                    </Link>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button
+                asChild
+                className="h-9 whitespace-nowrap bg-blue-600 px-4 text-white shadow-xs hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+              >
+                <Link href="/sign-up">
+                  Sign Up
+                  <GraduationCap
+                    className="ml-1 size-4"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </Button>
             </>
           )}
         </div>
@@ -348,7 +370,9 @@ export function SiteHeader() {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-site-nav"
               aria-label={
-                mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+                mobileMenuOpen
+                  ? "Close navigation menu"
+                  : "Open navigation menu"
               }
               onClick={() => setMobileMenuOpen((open) => !open)}
               className="size-9 text-slate-700 dark:text-slate-200"
@@ -372,7 +396,12 @@ export function SiteHeader() {
         >
           <div className="flex flex-col gap-1.5">
             {PUBLIC_NAV_ITEMS.map((item) => {
-              const active = isNavItemActive(item.href, pathname, activeHash);
+              const active = isNavItemActive(
+                item.href,
+                pathname,
+                activeHash,
+              );
+
               return (
                 <Link
                   key={item.href}
@@ -406,6 +435,7 @@ export function SiteHeader() {
                     {initials}
                   </AvatarFallback>
                 </Avatar>
+
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                     {user.name}
@@ -414,6 +444,7 @@ export function SiteHeader() {
                     {user.email}
                   </p>
                 </div>
+
                 <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950/80 dark:text-blue-300">
                   {roleLabel}
                 </span>
@@ -470,8 +501,12 @@ export function SiteHeader() {
                     aria-hidden="true"
                   />
                 ) : (
-                  <LogOut className="size-4" aria-hidden="true" />
+                  <LogOut
+                    className="size-4"
+                    aria-hidden="true"
+                  />
                 )}
+
                 {isLoggingOut ? "Signing out..." : "Sign Out"}
               </Button>
             </div>
@@ -482,36 +517,27 @@ export function SiteHeader() {
                 variant="outline"
                 className="h-10 w-full justify-center dark:border-slate-700"
               >
-                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+                <Link
+                  href="/sign-in"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
                   Sign In
                 </Link>
               </Button>
+
               <Button
                 asChild
                 className="h-10 w-full justify-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
               >
                 <Link
-                  href="/signup/student"
+                  href="/sign-up"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <GraduationCap className="size-4" aria-hidden="true" />
-                  Student Signup
-                </Link>
-              </Button>
-              <Button
-                asChild
-                variant="secondary"
-                className="h-10 w-full justify-center gap-2"
-              >
-                <Link
-                  href="/signup/tutor"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <UserRoundCheck
-                    className="size-4 text-blue-600 dark:text-blue-400"
+                  <GraduationCap
+                    className="size-4"
                     aria-hidden="true"
                   />
-                  Tutor Signup
+                  Sign Up
                 </Link>
               </Button>
             </div>
