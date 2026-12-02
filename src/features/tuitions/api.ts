@@ -14,6 +14,12 @@ export interface TuitionsResponse {
   data: Tuition[];
 }
 
+export interface TuitionResponse {
+  success: boolean;
+  message: string;
+  data: Tuition;
+}
+
 // Get all approved and active public tuition posts.
 export function getTuitions() {
   return apiRequest<TuitionsResponse>("/api/tuitions", {
@@ -53,6 +59,56 @@ export function updateTuitionApproval(
     {
       method: "PATCH",
       body: input,
+      token,
+    },
+  );
+}
+
+// Get all tuition posts belonging to the logged-in tutor.
+export function getMyTuitions(token: string) {
+  return apiRequest<TuitionsResponse>("/api/tuitions/my-tuitions", {
+    method: "GET",
+    token,
+  });
+}
+
+// Update an existing tuition post.
+export function updateTuition(
+  tuitionId: string,
+  input: Partial<
+    Pick<
+      Tuition,
+      | "title"
+      | "subject"
+      | "classLevel"
+      | "mode"
+      | "location"
+      | "monthlyFee"
+      | "daysPerWeek"
+      | "bannerImage"
+      | "description"
+    >
+  >,
+  token: string,
+) {
+  return apiRequest<TuitionResponse>(`/api/tuitions/${tuitionId}`, {
+    method: "PATCH",
+    body: input,
+    token,
+  });
+}
+
+// Activate or deactivate a tutor's own tuition post.
+export function updateTuitionActiveStatus(
+  tuitionId: string,
+  isActive: boolean,
+  token: string,
+) {
+  return apiRequest<TuitionResponse>(
+    `/api/tuitions/${tuitionId}/active`,
+    {
+      method: "PATCH",
+      body: { isActive },
       token,
     },
   );
