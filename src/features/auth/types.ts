@@ -1,4 +1,7 @@
+
 export type UserRole = "student" | "tutor" | "admin";
+
+export type UserPlan = "free" | "pro";
 
 export type AuthUser = {
   id: string;
@@ -6,6 +9,7 @@ export type AuthUser = {
   email: string;
   role: UserRole;
   image?: string | null;
+  plan?: UserPlan;
 };
 
 export type AuthContextValue = {
@@ -25,16 +29,8 @@ export type AuthContextValue = {
   refresh: () => void;
   /** Invalidates the Better Auth session and clears the in-memory JWT. */
   logout: () => Promise<void>;
-  /**
-   * Confirms the active Better Auth session and ensures the matching
-   * application JWT and user are loaded into memory without duplicate token
-   * requests. Returns null when no session exists.
-   */
+  /** Returns the current authenticated user after session synchronization. */
   syncSession: () => Promise<AuthUser | null>;
-  /**
-   * Adopts the JWT and user returned by signup after confirming that the
-   * matching Better Auth session is active. Returns false when the session
-   * could not be verified, so the caller can avoid a stale login state.
-   */
+  /** Adopts the JWT and user returned by signup after confirming the active session. */
   setAuthenticatedUser: (token: string, user: AuthUser) => Promise<boolean>;
 };

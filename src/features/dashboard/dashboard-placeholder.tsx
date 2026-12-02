@@ -8,11 +8,8 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
-  GraduationCap,
   LoaderCircle,
-  LogOut,
   Mail,
-  MapPin,
   Phone,
   PlusCircle,
   Send,
@@ -33,7 +30,6 @@ import {
 import {
   getDashboardPathForRole,
   useAuth,
-  useLogout,
   type UserRole,
 } from "@/features/auth";
 
@@ -85,10 +81,6 @@ type CreateTuitionResponse = {
   };
 };
 
-function isDashboardRole(role: UserRole | null): role is DashboardRole {
-  return role === "student" || role === "tutor";
-}
-
 function getStatusStyle(status: ApplicationStatus) {
   switch (status) {
     case "accepted":
@@ -125,22 +117,19 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
     isLoading,
   } = useAuth();
 
-  const { handleLogout, isLoggingOut } = useLogout();
-
   const [applications, setApplications] = useState<TuitionApplication[]>([]);
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
-  // Tuition creation form state.
   const [tuitionForm, setTuitionForm] =
     useState<TuitionForm>(initialTuitionForm);
   const [isCreatingTuition, setIsCreatingTuition] = useState(false);
   const [tuitionError, setTuitionError] = useState<string | null>(null);
   const [tuitionSuccess, setTuitionSuccess] = useState<string | null>(null);
 
-  // Protect dashboard routes.
+  // Tutor dashboard protection.
   useEffect(() => {
     if (isLoading) return;
 
@@ -151,14 +140,14 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
 
     if (currentRole === role) return;
 
-    if (isDashboardRole(currentRole)) {
+    if (currentRole === "student" || currentRole === "tutor") {
       router.replace(getDashboardPathForRole(currentRole));
     } else {
       router.replace("/");
     }
   }, [currentRole, isAuthenticated, isLoading, role, router]);
 
-  // Load student or tutor applications.
+  // Load tutor applications.
   const loadApplications = useCallback(async () => {
     if (!token) return;
 
@@ -180,16 +169,13 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
   }, [token]);
 
   useEffect(() => {
-    if (!isLoading && isAuthenticated && currentRole === role && token) {
+    if (!isLoading && isAuthenticated && currentRole === "tutor" && token) {
       void loadApplications();
     }
-  }, [currentRole, isAuthenticated, isLoading, role, token, loadApplications]);
+  }, [currentRole, isAuthenticated, isLoading, token, loadApplications]);
 
   // Update tuition form fields.
-  const handleTuitionChange = (
-    field: keyof TuitionForm,
-    value: string,
-  ) => {
+  const handleTuitionChange = (field: keyof TuitionForm, value: string) => {
     setTuitionForm((previous) => ({
       ...previous,
       [field]: value,
@@ -289,9 +275,7 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
 
       setApplications((previous) =>
         previous.map((application) =>
-          application._id === applicationId
-            ? response.data
-            : application,
+          application._id === applicationId ? response.data : application,
         ),
       );
     } catch (err) {
@@ -305,7 +289,7 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
     }
   };
 
-  if (isLoading || !isAuthenticated || user === null || currentRole !== role) {
+  if (isLoading || !isAuthenticated || !user || currentRole !== "tutor") {
     return (
       <main className="flex flex-1 items-center justify-center px-4 py-16">
         <div
@@ -313,18 +297,12 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
           role="status"
           aria-live="polite"
         >
-          <LoaderCircle
-            className="size-6 animate-spin text-blue-600"
-            aria-hidden="true"
-          />
+          <LoaderCircle className="size-6 animate-spin text-blue-600" />
           <p>Checking your session...</p>
         </div>
       </main>
     );
   }
-
-  const roleLabel = role === "tutor" ? "Tutor" : "Student";
-  const RoleIcon = role === "tutor" ? UserRoundCheck : GraduationCap;
 
   const pendingCount = applications.filter(
     (application) => application.status === "pending",
@@ -342,241 +320,216 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
     <main className="flex-1 bg-slate-50 px-4 py-10 dark:bg-slate-950 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-8">
         {/* Dashboard Header */}
-        <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-          <div>
-            <div className="mb-3 flex items-center gap-2 text-blue-600">
-              <RoleIcon className="size-5" />
-              <span className="text-sm font-semibold">
-                {roleLabel} Dashboard
-              </span>
-            </div>
-
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
-              Welcome, {user.name}!
-            </h1>
-
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-              {role === "student"
-                ? "Track your tuition applications and their current status."
-                : "Create tuition listings and manage student applications."}
-            </p>
+        <section>
+          <div className="mb-3 flex items-center gap-2 text-blue-600">
+            <UserRoundCheck className="size-5" />
+            <span className="text-sm font-semibold">Tutor Dashboard</span>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isLoggingOut}
-            onClick={() => void handleLogout()}
-            className="gap-2 self-start border-slate-200 bg-white text-slate-700 hover:bg-red-50 hover:text-destructive sm:self-auto"
-          >
-            {isLoggingOut ? (
-              <LoaderCircle className="size-4 animate-spin" />
-            ) : (
-              <LogOut className="size-4" />
-            )}
-            {isLoggingOut ? "Signing out..." : "Sign Out"}
-          </Button>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
+            Welcome, {user.name}!
+          </h1>
+
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+            Create tuition listings and manage your student applications.
+          </p>
         </section>
 
-        {/* Tutor: Create Tuition */}
-        {role === "tutor" && (
-          <section>
-            <Card className="overflow-hidden rounded-2xl border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <CardHeader className="border-b border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-                <div className="flex items-center gap-3">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
-                    <PlusCircle className="size-6" />
-                  </span>
+        {/* Create Tuition */}
+        <section>
+          <Card className="overflow-hidden rounded-2xl border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <CardHeader className="border-b border-slate-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+                  <PlusCircle className="size-6" />
+                </span>
 
-                  <div>
-                    <CardTitle className="text-xl text-slate-900 dark:text-white">
-                      Add New Tuition
-                    </CardTitle>
-                    <CardDescription className="mt-1">
-                      Create a tuition listing for students to discover.
-                    </CardDescription>
-                  </div>
+                <div>
+                  <CardTitle className="text-xl text-slate-900 dark:text-white">
+                    Add New Tuition
+                  </CardTitle>
+                  <CardDescription className="mt-1">
+                    Create a tuition listing for students to discover.
+                  </CardDescription>
                 </div>
-              </CardHeader>
+              </div>
+            </CardHeader>
 
-              <CardContent className="p-5 sm:p-6">
-                <form onSubmit={handleCreateTuition} className="space-y-5">
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <FormField label="Tuition Title" required>
-                      <input
-                        required
-                        minLength={3}
-                        value={tuitionForm.title}
-                        onChange={(event) =>
-                          handleTuitionChange("title", event.target.value)
-                        }
-                        placeholder="e.g. Math Tutor Needed for Class 9"
-                        className={inputClass}
-                      />
-                    </FormField>
-
-                    <FormField label="Subject" required>
-                      <input
-                        required
-                        minLength={2}
-                        value={tuitionForm.subject}
-                        onChange={(event) =>
-                          handleTuitionChange("subject", event.target.value)
-                        }
-                        placeholder="e.g. Mathematics"
-                        className={inputClass}
-                      />
-                    </FormField>
-
-                    <FormField label="Class Level" required>
-                      <input
-                        required
-                        value={tuitionForm.classLevel}
-                        onChange={(event) =>
-                          handleTuitionChange("classLevel", event.target.value)
-                        }
-                        placeholder="e.g. Class 9"
-                        className={inputClass}
-                      />
-                    </FormField>
-
-                    <FormField label="Tuition Mode" required>
-                      <select
-                        required
-                        value={tuitionForm.mode}
-                        onChange={(event) =>
-                          handleTuitionChange("mode", event.target.value)
-                        }
-                        className={inputClass}
-                      >
-                        <option value="Online">Online</option>
-                        <option value="Offline">Offline</option>
-                      </select>
-                    </FormField>
-
-                    <FormField label="Location" required>
-                      <input
-                        required
-                        minLength={2}
-                        value={tuitionForm.location}
-                        onChange={(event) =>
-                          handleTuitionChange("location", event.target.value)
-                        }
-                        placeholder="e.g. Gazipur, Bangladesh"
-                        className={inputClass}
-                      />
-                    </FormField>
-
-                    <FormField label="Monthly Fee (৳)" required>
-                      <input
-                        required
-                        type="number"
-                        min="1"
-                        step="1"
-                        value={tuitionForm.monthlyFee}
-                        onChange={(event) =>
-                          handleTuitionChange("monthlyFee", event.target.value)
-                        }
-                        placeholder="e.g. 5000"
-                        className={inputClass}
-                      />
-                    </FormField>
-
-                    <FormField label="Days Per Week" required>
-                      <select
-                        required
-                        value={tuitionForm.daysPerWeek}
-                        onChange={(event) =>
-                          handleTuitionChange("daysPerWeek", event.target.value)
-                        }
-                        className={inputClass}
-                      >
-                        {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-                          <option key={day} value={day}>
-                            {day} {day === 1 ? "day" : "days"}
-                          </option>
-                        ))}
-                      </select>
-                    </FormField>
-
-                    <FormField label="Banner Image URL (Optional)">
-                      <input
-                        type="url"
-                        value={tuitionForm.bannerImage}
-                        onChange={(event) =>
-                          handleTuitionChange("bannerImage", event.target.value)
-                        }
-                        placeholder="https://example.com/image.jpg"
-                        className={inputClass}
-                      />
-                    </FormField>
-                  </div>
-
-                  <FormField label="Description" required>
-                    <textarea
+            <CardContent className="p-5 sm:p-6">
+              <form onSubmit={handleCreateTuition} className="space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <FormField label="Tuition Title" required>
+                    <input
                       required
-                      minLength={10}
-                      rows={5}
-                      value={tuitionForm.description}
+                      minLength={3}
+                      value={tuitionForm.title}
                       onChange={(event) =>
-                        handleTuitionChange("description", event.target.value)
+                        handleTuitionChange("title", event.target.value)
                       }
-                      placeholder="Describe the tuition requirements, subjects, schedule and other important details..."
-                      className={`${inputClass} resize-y`}
+                      placeholder="e.g. Math Tutor Needed for Class 9"
+                      className={inputClass}
                     />
                   </FormField>
 
-                  {tuitionError && (
-                    <div
-                      role="alert"
-                      className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-                    >
-                      {tuitionError}
-                    </div>
-                  )}
+                  <FormField label="Subject" required>
+                    <input
+                      required
+                      minLength={2}
+                      value={tuitionForm.subject}
+                      onChange={(event) =>
+                        handleTuitionChange("subject", event.target.value)
+                      }
+                      placeholder="e.g. Mathematics"
+                      className={inputClass}
+                    />
+                  </FormField>
 
-                  {tuitionSuccess && (
-                    <div
-                      role="status"
-                      className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
-                    >
-                      <div className="flex items-center gap-2 font-semibold">
-                        <CheckCircle2 className="size-5 shrink-0" />
-                        Tuition submitted successfully!
-                      </div>
-                      <p className="mt-1">{tuitionSuccess}</p>
-                      <p className="mt-1">
-                        Your post is waiting for admin approval.
-                      </p>
-                    </div>
-                  )}
+                  <FormField label="Class Level" required>
+                    <input
+                      required
+                      value={tuitionForm.classLevel}
+                      onChange={(event) =>
+                        handleTuitionChange("classLevel", event.target.value)
+                      }
+                      placeholder="e.g. Class 9"
+                      className={inputClass}
+                    />
+                  </FormField>
 
-                  <div className="flex flex-col justify-between gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:items-center">
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Your tuition will be reviewed by an admin before
-                      appearing publicly.
-                    </p>
-
-                    <Button
-                      type="submit"
-                      disabled={isCreatingTuition}
-                      className="gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                  <FormField label="Tuition Mode" required>
+                    <select
+                      required
+                      value={tuitionForm.mode}
+                      onChange={(event) =>
+                        handleTuitionChange("mode", event.target.value)
+                      }
+                      className={inputClass}
                     >
-                      {isCreatingTuition ? (
-                        <LoaderCircle className="size-4 animate-spin" />
-                      ) : (
-                        <Send className="size-4" />
-                      )}
-                      {isCreatingTuition
-                        ? "Submitting..."
-                        : "Submit Tuition"}
-                    </Button>
+                      <option value="Online">Online</option>
+                      <option value="Offline">Offline</option>
+                    </select>
+                  </FormField>
+
+                  <FormField label="Location" required>
+                    <input
+                      required
+                      minLength={2}
+                      value={tuitionForm.location}
+                      onChange={(event) =>
+                        handleTuitionChange("location", event.target.value)
+                      }
+                      placeholder="e.g. Gazipur, Bangladesh"
+                      className={inputClass}
+                    />
+                  </FormField>
+
+                  <FormField label="Monthly Fee (৳)" required>
+                    <input
+                      required
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={tuitionForm.monthlyFee}
+                      onChange={(event) =>
+                        handleTuitionChange("monthlyFee", event.target.value)
+                      }
+                      placeholder="e.g. 5000"
+                      className={inputClass}
+                    />
+                  </FormField>
+
+                  <FormField label="Days Per Week" required>
+                    <select
+                      required
+                      value={tuitionForm.daysPerWeek}
+                      onChange={(event) =>
+                        handleTuitionChange("daysPerWeek", event.target.value)
+                      }
+                      className={inputClass}
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                        <option key={day} value={day}>
+                          {day} {day === 1 ? "day" : "days"}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
+
+                  <FormField label="Banner Image URL (Optional)">
+                    <input
+                      type="url"
+                      value={tuitionForm.bannerImage}
+                      onChange={(event) =>
+                        handleTuitionChange("bannerImage", event.target.value)
+                      }
+                      placeholder="https://example.com/image.jpg"
+                      className={inputClass}
+                    />
+                  </FormField>
+                </div>
+
+                <FormField label="Description" required>
+                  <textarea
+                    required
+                    minLength={10}
+                    rows={5}
+                    value={tuitionForm.description}
+                    onChange={(event) =>
+                      handleTuitionChange("description", event.target.value)
+                    }
+                    placeholder="Describe the tuition requirements, subjects, schedule and other important details..."
+                    className={`${inputClass} resize-y`}
+                  />
+                </FormField>
+
+                {tuitionError && (
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                  >
+                    {tuitionError}
                   </div>
-                </form>
-              </CardContent>
-            </Card>
-          </section>
-        )}
+                )}
+
+                {tuitionSuccess && (
+                  <div
+                    role="status"
+                    className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                  >
+                    <div className="flex items-center gap-2 font-semibold">
+                      <CheckCircle2 className="size-5 shrink-0" />
+                      Tuition submitted successfully!
+                    </div>
+                    <p className="mt-1">{tuitionSuccess}</p>
+                    <p className="mt-1">
+                      Your post is waiting for admin approval.
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex flex-col justify-between gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:items-center">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Your tuition will be reviewed by an admin before appearing
+                    publicly.
+                  </p>
+
+                  <Button
+                    type="submit"
+                    disabled={isCreatingTuition}
+                    className="gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                  >
+                    {isCreatingTuition ? (
+                      <LoaderCircle className="size-4 animate-spin" />
+                    ) : (
+                      <Send className="size-4" />
+                    )}
+                    {isCreatingTuition ? "Submitting..." : "Submit Tuition"}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </section>
 
         {/* Application Summary */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -585,11 +538,7 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
             count={applications.length}
             icon={BookOpen}
           />
-          <SummaryCard
-            title="Pending"
-            count={pendingCount}
-            icon={Clock3}
-          />
+          <SummaryCard title="Pending" count={pendingCount} icon={Clock3} />
           <SummaryCard
             title="Accepted"
             count={acceptedCount}
@@ -602,19 +551,15 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
           />
         </section>
 
-        {/* Applications */}
+        {/* Student Applications */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                {role === "student"
-                  ? "My Applications"
-                  : "Student Applications"}
+                Student Applications
               </h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                {role === "student"
-                  ? "All tuition applications submitted by you."
-                  : "Review and respond to your students."}
+                Review and respond to your students.
               </p>
             </div>
 
@@ -667,9 +612,7 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
                 </h3>
 
                 <p className="mt-2 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-                  {role === "student"
-                    ? "You have not applied for any tuition yet."
-                    : "You have not received any student applications yet."}
+                  You have not received any student applications yet.
                 </p>
               </CardContent>
             </Card>
@@ -712,38 +655,22 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
                     </div>
 
                     <div className="space-y-2 border-t border-slate-100 pt-4 dark:border-slate-800">
-                      {role === "student" ? (
-                        <>
-                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                            Tutor Information
-                          </p>
-                          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                            <Mail className="size-4 shrink-0 text-slate-400" />
-                            <span className="break-all">
-                              {application.tutorEmail}
-                            </span>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                            Student Information
-                          </p>
-                          <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                            {application.studentName}
-                          </p>
-                          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                            <Mail className="size-4 shrink-0 text-slate-400" />
-                            <span className="break-all">
-                              {application.studentEmail}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-                            <Phone className="size-4 shrink-0 text-slate-400" />
-                            {application.studentPhone}
-                          </div>
-                        </>
-                      )}
+                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                        Student Information
+                      </p>
+                      <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                        {application.studentName}
+                      </p>
+                      <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                        <Mail className="size-4 shrink-0 text-slate-400" />
+                        <span className="break-all">
+                          {application.studentEmail}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                        <Phone className="size-4 shrink-0 text-slate-400" />
+                        {application.studentPhone}
+                      </div>
                     </div>
 
                     <div className="space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
@@ -768,50 +695,48 @@ export function DashboardPlaceholder({ role }: { role: DashboardRole }) {
                     )}
                   </CardContent>
 
-                  {role === "tutor" && (
-                    <CardFooter className="flex flex-wrap gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <Button
-                        type="button"
-                        disabled={
-                          processingId !== null ||
-                          application.status === "accepted"
-                        }
-                        onClick={() =>
-                          void handleApplicationStatus(
-                            application._id,
-                            "accepted",
-                          )
-                        }
-                        className="flex-1 gap-2 bg-green-600 text-white hover:bg-green-700"
-                      >
-                        {processingId === application._id ? (
-                          <LoaderCircle className="size-4 animate-spin" />
-                        ) : (
-                          <CheckCircle2 className="size-4" />
-                        )}
-                        Accept
-                      </Button>
+                  <CardFooter className="flex flex-wrap gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+                    <Button
+                      type="button"
+                      disabled={
+                        processingId !== null ||
+                        application.status === "accepted"
+                      }
+                      onClick={() =>
+                        void handleApplicationStatus(
+                          application._id,
+                          "accepted",
+                        )
+                      }
+                      className="flex-1 gap-2 bg-green-600 text-white hover:bg-green-700"
+                    >
+                      {processingId === application._id ? (
+                        <LoaderCircle className="size-4 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="size-4" />
+                      )}
+                      Accept
+                    </Button>
 
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={
-                          processingId !== null ||
-                          application.status === "rejected"
-                        }
-                        onClick={() =>
-                          void handleApplicationStatus(
-                            application._id,
-                            "rejected",
-                          )
-                        }
-                        className="flex-1 gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-                      >
-                        <XCircle className="size-4" />
-                        Reject
-                      </Button>
-                    </CardFooter>
-                  )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={
+                        processingId !== null ||
+                        application.status === "rejected"
+                      }
+                      onClick={() =>
+                        void handleApplicationStatus(
+                          application._id,
+                          "rejected",
+                        )
+                      }
+                      className="flex-1 gap-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                    >
+                      <XCircle className="size-4" />
+                      Reject
+                    </Button>
+                  </CardFooter>
                 </Card>
               ))}
             </div>
