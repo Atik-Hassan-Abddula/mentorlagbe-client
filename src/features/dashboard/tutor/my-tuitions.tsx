@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   BookOpen,
-  CalendarDays,
   CheckCircle2,
   Clock3,
   Edit3,
@@ -89,13 +88,7 @@ function createEditForm(tuition: Tuition): EditForm {
 export function MyTuitions() {
   const router = useRouter();
 
-  const {
-    user,
-    role,
-    token,
-    isAuthenticated,
-    isLoading,
-  } = useAuth();
+  const { user, role, token, isAuthenticated, isLoading } = useAuth();
 
   const [tuitions, setTuitions] = useState<Tuition[]>([]);
   const [isFetching, setIsFetching] = useState(true);
@@ -164,6 +157,8 @@ export function MyTuitions() {
 
   // Open the edit form.
   function openEditForm(tuition: Tuition) {
+    console.log("EDIT BUTTON CLICKED:", tuition._id);
+
     setEditingTuition(tuition);
     setEditForm(createEditForm(tuition));
     setActionError(null);
@@ -173,6 +168,7 @@ export function MyTuitions() {
   // Close the edit form.
   function closeEditForm() {
     if (isSaving) return;
+
     setEditingTuition(null);
     setEditForm(null);
     setActionError(null);
@@ -369,161 +365,159 @@ export function MyTuitions() {
           </div>
         )}
 
-        {/* Edit Form */}
-        {editingTuition && editForm && (
-          <Card className="overflow-hidden rounded-2xl border-blue-200 shadow-sm dark:border-blue-900 dark:bg-slate-900">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800">
-              <CardTitle className="text-xl">Edit Tuition</CardTitle>
-              <CardDescription>
-                Changes to an approved post will require admin approval again.
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="p-5 sm:p-6">
-              <form onSubmit={handleEditSubmit} className="space-y-5">
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <FormField label="Tuition Title">
-                    <input
-                      required
-                      minLength={3}
-                      value={editForm.title}
-                      onChange={(event) =>
-                        handleEditChange("title", event.target.value)
-                      }
-                      className={inputClass}
-                    />
-                  </FormField>
-
-                  <FormField label="Subject">
-                    <input
-                      required
-                      minLength={2}
-                      value={editForm.subject}
-                      onChange={(event) =>
-                        handleEditChange("subject", event.target.value)
-                      }
-                      className={inputClass}
-                    />
-                  </FormField>
-
-                  <FormField label="Class Level">
-                    <input
-                      required
-                      value={editForm.classLevel}
-                      onChange={(event) =>
-                        handleEditChange("classLevel", event.target.value)
-                      }
-                      className={inputClass}
-                    />
-                  </FormField>
-
-                  <FormField label="Tuition Mode">
-                    <select
-                      value={editForm.mode}
-                      onChange={(event) =>
-                        handleEditChange("mode", event.target.value)
-                      }
-                      className={inputClass}
-                    >
-                      <option value="Online">Online</option>
-                      <option value="Offline">Offline</option>
-                    </select>
-                  </FormField>
-
-                  <FormField label="Location">
-                    <input
-                      required
-                      value={editForm.location}
-                      onChange={(event) =>
-                        handleEditChange("location", event.target.value)
-                      }
-                      className={inputClass}
-                    />
-                  </FormField>
-
-                  <FormField label="Monthly Fee (৳)">
-                    <input
-                      required
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={editForm.monthlyFee}
-                      onChange={(event) =>
-                        handleEditChange("monthlyFee", event.target.value)
-                      }
-                      className={inputClass}
-                    />
-                  </FormField>
-
-                  <FormField label="Days Per Week">
-                    <select
-                      value={editForm.daysPerWeek}
-                      onChange={(event) =>
-                        handleEditChange("daysPerWeek", event.target.value)
-                      }
-                      className={inputClass}
-                    >
-                      {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-                        <option key={day} value={day}>
-                          {day} {day === 1 ? "day" : "days"}
-                        </option>
-                      ))}
-                    </select>
-                  </FormField>
-
-                  <FormField label="Banner Image URL (Optional)">
-                    <input
-                      type="url"
-                      value={editForm.bannerImage}
-                      onChange={(event) =>
-                        handleEditChange("bannerImage", event.target.value)
-                      }
-                      placeholder="https://example.com/image.jpg"
-                      className={inputClass}
-                    />
-                  </FormField>
-                </div>
-
-                <FormField label="Description">
-                  <textarea
-                    required
-                    minLength={10}
-                    rows={5}
-                    value={editForm.description}
-                    onChange={(event) =>
-                      handleEditChange("description", event.target.value)
-                    }
-                    className={`${inputClass} resize-y`}
-                  />
-                </FormField>
-
-                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:justify-end">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={isSaving}
-                    onClick={closeEditForm}
-                  >
-                    Cancel
-                  </Button>
-
-                  <Button
-                    type="submit"
-                    disabled={isSaving}
-                    className="gap-2 bg-blue-600 text-white hover:bg-blue-700"
-                  >
-                    {isSaving ? (
-                      <LoaderCircle className="size-4 animate-spin" />
-                    ) : (
-                      <Save className="size-4" />
-                    )}
-                    {isSaving ? "Saving..." : "Save Changes"}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
+        {/* Edit state confirmation */}
+        {editingTuition && (
+          <div className="rounded-lg bg-green-100 p-4 text-green-800 dark:bg-green-950 dark:text-green-300">
+            EDIT FORM STATE IS ACTIVE
+          </div>
         )}
+
+        {/* Edit Form */}
+     
+{/* Edit Form - Without Card Component */}
+{editingTuition && editForm && (
+  <section className="my-6 overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-lg dark:border-blue-900 dark:bg-slate-900">
+    <div className="border-b border-slate-100 bg-blue-50 px-6 py-5 dark:border-slate-800 dark:bg-blue-950/30">
+      <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        Edit Tuition
+      </h2>
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Update your tuition information. Changes will require admin approval.
+      </p>
+    </div>
+
+    <form onSubmit={handleEditSubmit} className="space-y-5 p-6">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FormField label="Tuition Title">
+          <input
+            required
+            minLength={3}
+            value={editForm.title}
+            onChange={(e) => handleEditChange("title", e.target.value)}
+            className={inputClass}
+          />
+        </FormField>
+
+        <FormField label="Subject">
+          <input
+            required
+            value={editForm.subject}
+            onChange={(e) => handleEditChange("subject", e.target.value)}
+            className={inputClass}
+          />
+        </FormField>
+
+        <FormField label="Class Level">
+          <input
+            required
+            value={editForm.classLevel}
+            onChange={(e) => handleEditChange("classLevel", e.target.value)}
+            className={inputClass}
+          />
+        </FormField>
+
+        <FormField label="Tuition Mode">
+          <select
+            value={editForm.mode}
+            onChange={(e) =>
+              handleEditChange("mode", e.target.value as TuitionMode)
+            }
+            className={inputClass}
+          >
+            <option value="Online">Online</option>
+            <option value="Offline">Offline</option>
+          </select>
+        </FormField>
+
+        <FormField label="Location">
+          <input
+            required
+            value={editForm.location}
+            onChange={(e) => handleEditChange("location", e.target.value)}
+            className={inputClass}
+          />
+        </FormField>
+
+        <FormField label="Monthly Fee (৳)">
+          <input
+            required
+            type="number"
+            min="1"
+            value={editForm.monthlyFee}
+            onChange={(e) => handleEditChange("monthlyFee", e.target.value)}
+            className={inputClass}
+          />
+        </FormField>
+
+        <FormField label="Days Per Week">
+          <select
+            value={editForm.daysPerWeek}
+            onChange={(e) => handleEditChange("daysPerWeek", e.target.value)}
+            className={inputClass}
+          >
+            {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+              <option key={day} value={day}>
+                {day} {day === 1 ? "day" : "days"}
+              </option>
+            ))}
+          </select>
+        </FormField>
+
+        <FormField label="Banner Image URL (Optional)">
+          <input
+            type="url"
+            value={editForm.bannerImage}
+            onChange={(e) => handleEditChange("bannerImage", e.target.value)}
+            placeholder="https://example.com/image.jpg"
+            className={inputClass}
+          />
+        </FormField>
+      </div>
+
+      <FormField label="Description">
+        <textarea
+          required
+          minLength={10}
+          rows={5}
+          value={editForm.description}
+          onChange={(e) => handleEditChange("description", e.target.value)}
+          className={`${inputClass} resize-y`}
+        />
+      </FormField>
+
+      {actionError && (
+        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-400">
+          {actionError}
+        </p>
+      )}
+
+      <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:justify-end">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isSaving}
+          onClick={closeEditForm}
+        >
+          Cancel
+        </Button>
+
+        <Button
+          type="submit"
+          disabled={isSaving}
+          className="gap-2 bg-blue-600 text-white hover:bg-blue-700"
+        >
+          {isSaving ? (
+            <LoaderCircle className="size-4 animate-spin" />
+          ) : (
+            <Save className="size-4" />
+          )}
+          {isSaving ? "Saving..." : "Save Changes"}
+        </Button>
+      </div>
+    </form>
+  </section>
+)}
+
 
         {/* Tuition List */}
         <section className="space-y-5">
