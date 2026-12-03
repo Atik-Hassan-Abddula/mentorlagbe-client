@@ -8,9 +8,19 @@ import type {
   Tuition,
 } from "./types";
 
+export interface TuitionPagination {
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  limit: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
 export interface TuitionsResponse {
   success: boolean;
   results: number;
+  pagination?: TuitionPagination;
   data: Tuition[];
 }
 
@@ -20,9 +30,54 @@ export interface TuitionResponse {
   data: Tuition;
 }
 
-// Get all approved and active public tuition posts.
-export function getTuitions() {
-  return apiRequest<TuitionsResponse>("/api/tuitions", {
+export interface TuitionListFilters {
+  search?: string;
+  classLevel?: string;
+  mode?: "Online" | "Offline";
+  subject?: string;
+  location?: string;
+  page?: number;
+  limit?: number;
+}
+
+// Get approved and active tuition posts with server-side filters and pagination.
+export function getTuitions(filters: TuitionListFilters = {}) {
+  const params = new URLSearchParams();
+
+  if (filters.search?.trim()) {
+    params.set("search", filters.search.trim());
+  }
+
+  if (filters.classLevel?.trim()) {
+    params.set("classLevel", filters.classLevel.trim());
+  }
+
+  if (filters.mode) {
+    params.set("mode", filters.mode);
+  }
+
+  if (filters.subject?.trim()) {
+    params.set("subject", filters.subject.trim());
+  }
+
+  if (filters.location?.trim()) {
+    params.set("location", filters.location.trim());
+  }
+
+  if (filters.page !== undefined) {
+    params.set("page", String(filters.page));
+  }
+
+  if (filters.limit !== undefined) {
+    params.set("limit", String(filters.limit));
+  }
+
+  const queryString = params.toString();
+  const endpoint = queryString
+    ? `/api/tuitions?${queryString}`
+    : "/api/tuitions";
+
+  return apiRequest<TuitionsResponse>(endpoint, {
     method: "GET",
   });
 }
@@ -109,6 +164,17 @@ export function updateTuitionActiveStatus(
     {
       method: "PATCH",
       body: { isActive },
+      token,
+    },
+  );
+}
+
+// Delete a tutor's own tuition post and its related applications.
+export function deleteTuition(tuitionId: string, token: string) {
+  return apiRequest<{ success: boolean; message: string }>(
+    `/api/tuitions/${tuitionId}`,
+    {
+      method: "DELETE",
       token,
     },
   );

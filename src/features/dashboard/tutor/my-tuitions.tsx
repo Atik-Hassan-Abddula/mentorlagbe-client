@@ -12,6 +12,7 @@ import {
   MapPin,
   RefreshCw,
   Save,
+  Trash2,
   XCircle,
 } from "lucide-react";
 
@@ -26,6 +27,7 @@ import {
 
 import { useAuth, getDashboardPathForRole } from "@/features/auth";
 import {
+  deleteTuition,
   getMyTuitions,
   updateTuition,
   updateTuitionActiveStatus,
@@ -100,6 +102,10 @@ export function MyTuitions() {
   const [editingTuition, setEditingTuition] = useState<Tuition | null>(null);
   const [editForm, setEditForm] = useState<EditForm | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Delete confirmation state.
+  const [deletingTuition, setDeletingTuition] = useState<Tuition | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Protect the Tutor page.
   useEffect(() => {
@@ -276,6 +282,54 @@ export function MyTuitions() {
     }
   }
 
+  // Open delete confirmation dialog.
+  function openDeleteConfirmation(tuition: Tuition) {
+    setDeletingTuition(tuition);
+    setActionError(null);
+    setSuccess(null);
+  }
+
+  // Close delete confirmation dialog.
+  function closeDeleteConfirmation() {
+    if (deletingId) return;
+
+    setDeletingTuition(null);
+    setActionError(null);
+  }
+
+  // Permanently delete tuition and its related applications.
+  async function handleDeleteTuition() {
+    if (!token || !deletingTuition || deletingId) return;
+
+    const tuitionId = deletingTuition._id;
+
+    setDeletingId(tuitionId);
+    setActionError(null);
+    setSuccess(null);
+
+    try {
+      const response = await deleteTuition(tuitionId, token);
+
+      setTuitions((previous) =>
+        previous.filter((tuition) => tuition._id !== tuitionId),
+      );
+
+      setDeletingTuition(null);
+
+      setSuccess(
+        response.message || "Tuition deleted successfully.",
+      );
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : "Could not delete tuition. Please try again.",
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   if (isLoading || !isAuthenticated || !user || role !== "tutor") {
     return (
       <main className="flex flex-1 items-center justify-center px-4 py-16">
@@ -365,6 +419,89 @@ export function MyTuitions() {
           </div>
         )}
 
+        {/* Delete Confirmation Dialog */}
+        {deletingTuition && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                closeDeleteConfirmation();
+              }
+            }}
+          >
+            <section
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="delete-dialog-title"
+              aria-describedby="delete-dialog-description"
+              className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+            >
+              <div className="mb-5 flex size-12 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-400">
+                <Trash2 className="size-6" />
+              </div>
+
+              <h2
+                id="delete-dialog-title"
+                className="text-xl font-bold text-slate-900 dark:text-white"
+              >
+                Delete Tuition?
+              </h2>
+
+              <p
+                id="delete-dialog-description"
+                className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300"
+              >
+                Are you sure you want to permanently delete{" "}
+                <span className="font-semibold text-slate-900 dark:text-white">
+                  &quot;{deletingTuition.title}&quot;
+                </span>
+                ?
+              </p>
+
+              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/30">
+                <p className="text-sm font-semibold text-red-700 dark:text-red-400">
+                  Important: This action cannot be undone.
+                </p>
+                <p className="mt-1 text-sm leading-6 text-red-600 dark:text-red-400">
+                  All applications associated with this tuition post will also
+                  be permanently deleted.
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={deletingId !== null}
+                  onClick={closeDeleteConfirmation}
+                >
+                  Cancel
+                </Button>
+
+                <Button
+                  type="button"
+                  disabled={deletingId !== null}
+                  onClick={() => void handleDeleteTuition()}
+                  className="gap-2 bg-red-600 text-white hover:bg-red-700"
+                >
+                  {deletingId === deletingTuition._id ? (
+                    <>
+                      <LoaderCircle className="size-4 animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="size-4" />
+                      Yes, Delete
+                    </>
+                  )}
+                </Button>
+              </div>
+            </section>
+          </div>
+        )}
+
         {/* Edit state confirmation */}
         {editingTuition && (
           <div className="rounded-lg bg-green-100 p-4 text-green-800 dark:bg-green-950 dark:text-green-300">
@@ -373,151 +510,165 @@ export function MyTuitions() {
         )}
 
         {/* Edit Form */}
-     
-{/* Edit Form - Without Card Component */}
-{editingTuition && editForm && (
-  <section className="my-6 overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-lg dark:border-blue-900 dark:bg-slate-900">
-    <div className="border-b border-slate-100 bg-blue-50 px-6 py-5 dark:border-slate-800 dark:bg-blue-950/30">
-      <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-        Edit Tuition
-      </h2>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        Update your tuition information. Changes will require admin approval.
-      </p>
-    </div>
+        {editingTuition && editForm && (
+          <section className="my-6 overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-lg dark:border-blue-900 dark:bg-slate-900">
+            <div className="border-b border-slate-100 bg-blue-50 px-6 py-5 dark:border-slate-800 dark:bg-blue-950/30">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                Edit Tuition
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                Update your tuition information. Changes will require admin
+                approval.
+              </p>
+            </div>
 
-    <form onSubmit={handleEditSubmit} className="space-y-5 p-6">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormField label="Tuition Title">
-          <input
-            required
-            minLength={3}
-            value={editForm.title}
-            onChange={(e) => handleEditChange("title", e.target.value)}
-            className={inputClass}
-          />
-        </FormField>
+            <form onSubmit={handleEditSubmit} className="space-y-5 p-6">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <FormField label="Tuition Title">
+                  <input
+                    required
+                    minLength={3}
+                    value={editForm.title}
+                    onChange={(e) =>
+                      handleEditChange("title", e.target.value)
+                    }
+                    className={inputClass}
+                  />
+                </FormField>
 
-        <FormField label="Subject">
-          <input
-            required
-            value={editForm.subject}
-            onChange={(e) => handleEditChange("subject", e.target.value)}
-            className={inputClass}
-          />
-        </FormField>
+                <FormField label="Subject">
+                  <input
+                    required
+                    value={editForm.subject}
+                    onChange={(e) =>
+                      handleEditChange("subject", e.target.value)
+                    }
+                    className={inputClass}
+                  />
+                </FormField>
 
-        <FormField label="Class Level">
-          <input
-            required
-            value={editForm.classLevel}
-            onChange={(e) => handleEditChange("classLevel", e.target.value)}
-            className={inputClass}
-          />
-        </FormField>
+                <FormField label="Class Level">
+                  <input
+                    required
+                    value={editForm.classLevel}
+                    onChange={(e) =>
+                      handleEditChange("classLevel", e.target.value)
+                    }
+                    className={inputClass}
+                  />
+                </FormField>
 
-        <FormField label="Tuition Mode">
-          <select
-            value={editForm.mode}
-            onChange={(e) =>
-              handleEditChange("mode", e.target.value as TuitionMode)
-            }
-            className={inputClass}
-          >
-            <option value="Online">Online</option>
-            <option value="Offline">Offline</option>
-          </select>
-        </FormField>
+                <FormField label="Tuition Mode">
+                  <select
+                    value={editForm.mode}
+                    onChange={(e) =>
+                      handleEditChange("mode", e.target.value as TuitionMode)
+                    }
+                    className={inputClass}
+                  >
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                  </select>
+                </FormField>
 
-        <FormField label="Location">
-          <input
-            required
-            value={editForm.location}
-            onChange={(e) => handleEditChange("location", e.target.value)}
-            className={inputClass}
-          />
-        </FormField>
+                <FormField label="Location">
+                  <input
+                    required
+                    value={editForm.location}
+                    onChange={(e) =>
+                      handleEditChange("location", e.target.value)
+                    }
+                    className={inputClass}
+                  />
+                </FormField>
 
-        <FormField label="Monthly Fee (৳)">
-          <input
-            required
-            type="number"
-            min="1"
-            value={editForm.monthlyFee}
-            onChange={(e) => handleEditChange("monthlyFee", e.target.value)}
-            className={inputClass}
-          />
-        </FormField>
+                <FormField label="Monthly Fee (৳)">
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    value={editForm.monthlyFee}
+                    onChange={(e) =>
+                      handleEditChange("monthlyFee", e.target.value)
+                    }
+                    className={inputClass}
+                  />
+                </FormField>
 
-        <FormField label="Days Per Week">
-          <select
-            value={editForm.daysPerWeek}
-            onChange={(e) => handleEditChange("daysPerWeek", e.target.value)}
-            className={inputClass}
-          >
-            {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-              <option key={day} value={day}>
-                {day} {day === 1 ? "day" : "days"}
-              </option>
-            ))}
-          </select>
-        </FormField>
+                <FormField label="Days Per Week">
+                  <select
+                    value={editForm.daysPerWeek}
+                    onChange={(e) =>
+                      handleEditChange("daysPerWeek", e.target.value)
+                    }
+                    className={inputClass}
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7].map((day) => (
+                      <option key={day} value={day}>
+                        {day} {day === 1 ? "day" : "days"}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
 
-        <FormField label="Banner Image URL (Optional)">
-          <input
-            type="url"
-            value={editForm.bannerImage}
-            onChange={(e) => handleEditChange("bannerImage", e.target.value)}
-            placeholder="https://example.com/image.jpg"
-            className={inputClass}
-          />
-        </FormField>
-      </div>
+                <FormField label="Banner Image URL (Optional)">
+                  <input
+                    type="url"
+                    value={editForm.bannerImage}
+                    onChange={(e) =>
+                      handleEditChange("bannerImage", e.target.value)
+                    }
+                    placeholder="https://example.com/image.jpg"
+                    className={inputClass}
+                  />
+                </FormField>
+              </div>
 
-      <FormField label="Description">
-        <textarea
-          required
-          minLength={10}
-          rows={5}
-          value={editForm.description}
-          onChange={(e) => handleEditChange("description", e.target.value)}
-          className={`${inputClass} resize-y`}
-        />
-      </FormField>
+              <FormField label="Description">
+                <textarea
+                  required
+                  minLength={10}
+                  rows={5}
+                  value={editForm.description}
+                  onChange={(e) =>
+                    handleEditChange("description", e.target.value)
+                  }
+                  className={`${inputClass} resize-y`}
+                />
+              </FormField>
 
-      {actionError && (
-        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-400">
-          {actionError}
-        </p>
-      )}
+              {actionError && (
+                <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-400">
+                  {actionError}
+                </p>
+              )}
 
-      <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isSaving}
-          onClick={closeEditForm}
-        >
-          Cancel
-        </Button>
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 dark:border-slate-800 sm:flex-row sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isSaving}
+                  onClick={closeEditForm}
+                >
+                  Cancel
+                </Button>
 
-        <Button
-          type="submit"
-          disabled={isSaving}
-          className="gap-2 bg-blue-600 text-white hover:bg-blue-700"
-        >
-          {isSaving ? (
-            <LoaderCircle className="size-4 animate-spin" />
-          ) : (
-            <Save className="size-4" />
-          )}
-          {isSaving ? "Saving..." : "Save Changes"}
-        </Button>
-      </div>
-    </form>
-  </section>
-)}
-
+                <Button
+                  type="submit"
+                  disabled={isSaving}
+                  className="gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                >
+                  {isSaving ? (
+                    <LoaderCircle className="size-4 animate-spin" />
+                  ) : (
+                    <Save className="size-4" />
+                  )}
+                  {isSaving ? "Saving..." : "Save Changes"}
+                </Button>
+              </div>
+            </form>
+          </section>
+        )}
 
         {/* Tuition List */}
         <section className="space-y-5">
@@ -644,7 +795,11 @@ export function MyTuitions() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          disabled={processingId !== null || isSaving}
+                          disabled={
+                            processingId !== null ||
+                            isSaving ||
+                            deletingId !== null
+                          }
                           onClick={() => openEditForm(tuition)}
                           className="gap-1.5"
                         >
@@ -656,7 +811,11 @@ export function MyTuitions() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          disabled={processingId !== null || isSaving}
+                          disabled={
+                            processingId !== null ||
+                            isSaving ||
+                            deletingId !== null
+                          }
                           onClick={() => void handleActiveStatus(tuition)}
                           className={
                             tuition.isActive
@@ -671,6 +830,22 @@ export function MyTuitions() {
                           ) : (
                             "Activate"
                           )}
+                        </Button>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={
+                            processingId !== null ||
+                            isSaving ||
+                            deletingId !== null
+                          }
+                          onClick={() => openDeleteConfirmation(tuition)}
+                          className="gap-1.5 border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
+                        >
+                          <Trash2 className="size-4" />
+                          Delete
                         </Button>
                       </div>
                     </div>

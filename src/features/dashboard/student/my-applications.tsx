@@ -14,12 +14,17 @@ import {
   Wallet,
   XCircle,
   CheckCircle2,
+  Trash2,
+  X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth, getDashboardPathForRole } from "@/features/auth";
-import { getApplications } from "@/features/applications/api";
+import {
+  getApplications,
+  deleteApplication,
+} from "@/features/applications/api";
 import type { TuitionApplication } from "@/features/applications/types";
 
 function formatDate(date: string | Date) {
@@ -81,6 +86,11 @@ export function MyApplications() {
   const [isFetching, setIsFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [selectedApplication, setSelectedApplication] =
+    useState<TuitionApplication | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
   // Student authentication protection.
   useEffect(() => {
     if (isLoading) return;
@@ -126,6 +136,50 @@ export function MyApplications() {
       void loadApplications();
     }
   }, [isLoading, isAuthenticated, role, token, loadApplications]);
+
+  // Open delete confirmation.
+  const openDeleteConfirmation = (application: TuitionApplication) => {
+    if (application.status !== "pending" || deletingId) return;
+
+    setDeleteError(null);
+    setSelectedApplication(application);
+  };
+
+  // Close delete confirmation.
+  const closeDeleteConfirmation = () => {
+    if (deletingId) return;
+
+    setSelectedApplication(null);
+    setDeleteError(null);
+  };
+
+  // Delete own pending application.
+  const handleDeleteApplication = async () => {
+    if (!selectedApplication || !token || deletingId) return;
+
+    const applicationId = selectedApplication._id;
+
+    setDeletingId(applicationId);
+    setDeleteError(null);
+
+    try {
+      await deleteApplication(applicationId, token);
+
+      setApplications((current) =>
+        current.filter((app) => app._id !== applicationId),
+      );
+
+      setSelectedApplication(null);
+    } catch (err) {
+      setDeleteError(
+        err instanceof Error
+          ? err.message
+          : "Unable to delete your application.",
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   if (isLoading || !isAuthenticated || !user || role !== "student") {
     return (
@@ -378,12 +432,123 @@ export function MyApplications() {
                     </div>
                   )}
 
+                  {/* Delete Pending Application */}
+                  {application.status === "pending" && (
+                    <div className="flex justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        className="gap-2"
+                        disabled={deletingId !== null}
+                        onClick={() =>
+                          openDeleteConfirmation(application)
+                        }
+                      >
+                        <Trash2 className="size-4" />
+                        Cancel Application
+                      </Button>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))}
           </section>
         )}
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      {selectedApplication && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeDeleteConfirmation();
+            }
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-application-title"
+            aria-describedby="delete-application-description"
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex size-12 items-center justify-center rounded-xl bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-400">
+                <Trash2 className="size-6" />
+              </div>
+
+              <button
+                type="button"
+                onClick={closeDeleteConfirmation}
+                disabled={deletingId !== null}
+                aria-label="Close confirmation dialog"
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <h2
+              id="delete-application-title"
+              className="mt-5 text-xl font-bold text-slate-900 dark:text-white"
+            >
+              Cancel Application?
+            </h2>
+
+            <p
+              id="delete-application-description"
+              className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400"
+            >
+              Are you sure you want to cancel your application for{" "}
+              <span className="font-bold text-slate-900 dark:text-white">
+                {selectedApplication.tuitionTitle}
+              </span>
+              ? This action cannot be undone.
+            </p>
+
+            {deleteError && (
+              <div
+                role="alert"
+                className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+              >
+                {deleteError}
+              </div>
+            )}
+
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={closeDeleteConfirmation}
+                disabled={deletingId !== null}
+              >
+                Keep Application
+              </Button>
+
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => void handleDeleteApplication()}
+                disabled={deletingId !== null}
+                className="gap-2"
+              >
+                {deletingId !== null ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin" />
+                    Cancelling...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="size-4" />
+                    Yes, Cancel Application
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

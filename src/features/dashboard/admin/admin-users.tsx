@@ -8,10 +8,12 @@ import {
   Crown,
   GraduationCap,
   LoaderCircle,
+  Pencil,
   RefreshCw,
   Search,
   ShieldCheck,
   Users,
+  X,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +26,12 @@ import {
 } from "@/components/ui/card";
 
 import { useAuth } from "@/features/auth";
-import { getAllUsers, type AdminUser } from "@/features/users/api";
+import {
+  getAllUsers,
+  updateUserRole,
+  type AdminUser,
+  type AdminUserRole,
+} from "@/features/users/api";
 
 type RoleFilter = "all" | "student" | "tutor" | "admin";
 
@@ -37,6 +44,13 @@ export function AdminUsers() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const [selectedRole, setSelectedRole] =
+    useState<AdminUserRole>("student");
+  const [isUpdatingRole, setIsUpdatingRole] = useState(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (isLoading) return;
@@ -116,6 +130,64 @@ export function AdminUsers() {
     });
   }, [users, search, roleFilter]);
 
+  const openRoleEditor = (item: AdminUser) => {
+    setEditingUser(item);
+    setSelectedRole(item.role);
+    setRoleError(null);
+    setNotice(null);
+  };
+
+  const closeRoleEditor = () => {
+    if (isUpdatingRole) return;
+
+    setEditingUser(null);
+    setRoleError(null);
+  };
+
+  const handleUpdateRole = async () => {
+    if (!editingUser || !token) {
+      setRoleError("Authentication token is missing. Please sign in again.");
+      return;
+    }
+
+    if (selectedRole === editingUser.role) {
+      setRoleError("Please select a different role.");
+      return;
+    }
+
+    setIsUpdatingRole(true);
+    setRoleError(null);
+    setNotice(null);
+
+    try {
+      const response = await updateUserRole(
+        editingUser.id,
+        selectedRole,
+        token,
+      );
+
+      setUsers((currentUsers) =>
+        currentUsers.map((item) =>
+          item.id === response.data.id ? response.data : item,
+        ),
+      );
+
+      setNotice(
+        `${response.data.name}'s role was updated to ${response.data.role}.`,
+      );
+
+      setEditingUser(null);
+    } catch (err) {
+      setRoleError(
+        err instanceof Error
+          ? err.message
+          : "Could not update user role. Please try again.",
+      );
+    } finally {
+      setIsUpdatingRole(false);
+    }
+  };
+
   if (isLoading || !isAuthenticated || !user || role !== "admin") {
     return (
       <main className="flex flex-1 items-center justify-center py-16">
@@ -130,7 +202,6 @@ export function AdminUsers() {
   return (
     <main className="flex-1 bg-slate-50 px-4 py-10 dark:bg-slate-950 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-8">
-
         <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="mb-3 flex items-center gap-2 text-blue-600">
@@ -154,27 +225,21 @@ export function AdminUsers() {
             onClick={() => void loadUsers()}
             className="gap-2 self-start"
           >
-            <RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} />
+            <RefreshCw
+              className={`size-4 ${isFetching ? "animate-spin" : ""}`}
+            />
             Refresh Users
           </Button>
         </section>
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <SummaryCard
-            title="Total Users"
-            count={counts.total}
-            icon={Users}
-          />
+          <SummaryCard title="Total Users" count={counts.total} icon={Users} />
           <SummaryCard
             title="Students"
             count={counts.students}
             icon={GraduationCap}
           />
-          <SummaryCard
-            title="Tutors"
-            count={counts.tutors}
-            icon={Users}
-          />
+          <SummaryCard title="Tutors" count={counts.tutors} icon={Users} />
           <SummaryCard
             title="Administrators"
             count={counts.admins}
@@ -218,6 +283,15 @@ export function AdminUsers() {
               </select>
             </div>
 
+            {notice && (
+              <div
+                role="status"
+                className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300"
+              >
+                {notice}
+              </div>
+            )}
+
             {error && (
               <div
                 role="alert"
@@ -259,57 +333,83 @@ export function AdminUsers() {
                 </div>
 
                 <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 [scrollbar-width:thin] dark:border-slate-800">
-                  <table className="w-full min-w-[700px] text-left text-sm">
+                  <table className="w-full min-w-[850px] text-left text-sm">
                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                       <tr>
                         <th className="px-5 py-4 font-semibold">User</th>
                         <th className="px-5 py-4 font-semibold">Email</th>
                         <th className="px-5 py-4 font-semibold">Role</th>
                         <th className="px-5 py-4 font-semibold">Plan</th>
+                        <th className="px-5 py-4 text-right font-semibold">
+                          Actions
+                        </th>
                       </tr>
                     </thead>
 
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {filteredUsers.map((item) => (
-                        <tr
-                          key={item.id}
-                          className="transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                        >
-                          <td className="px-5 py-4">
-                            <div className="flex items-center gap-3">
-                              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                                {item.name.charAt(0).toUpperCase()}
+                      {filteredUsers.map((item) => {
+                        const isCurrentAdmin = item.id === user.id;
+
+                        return (
+                          <tr
+                            key={item.id}
+                            className="transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                          >
+                            <td className="px-5 py-4">
+                              <div className="flex items-center gap-3">
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                                  {item.name.charAt(0).toUpperCase()}
+                                </div>
+                                <span className="font-semibold text-slate-800 dark:text-slate-200">
+                                  {item.name}
+                                </span>
                               </div>
-                              <span className="font-semibold text-slate-800 dark:text-slate-200">
-                                {item.name}
+                            </td>
+
+                            <td className="px-5 py-4 text-slate-600 dark:text-slate-400">
+                              {item.email}
+                            </td>
+
+                            <td className="px-5 py-4">
+                              <RoleBadge role={item.role} />
+                            </td>
+
+                            <td className="px-5 py-4">
+                              <span
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                                  item.plan === "pro"
+                                    ? "bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300"
+                                    : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                }`}
+                              >
+                                {item.plan === "pro" && (
+                                  <Crown className="size-3" />
+                                )}
+                                {item.plan.toUpperCase()}
                               </span>
-                            </div>
-                          </td>
+                            </td>
 
-                          <td className="px-5 py-4 text-slate-600 dark:text-slate-400">
-                            {item.email}
-                          </td>
-
-                          <td className="px-5 py-4">
-                            <RoleBadge role={item.role} />
-                          </td>
-
-                          <td className="px-5 py-4">
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                                item.plan === "pro"
-                                  ? "bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300"
-                                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                              }`}
-                            >
-                              {item.plan === "pro" && (
-                                <Crown className="size-3" />
-                              )}
-                              {item.plan.toUpperCase()}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
+                            <td className="px-5 py-4 text-right">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={isCurrentAdmin}
+                                onClick={() => openRoleEditor(item)}
+                                className="gap-2"
+                                title={
+                                  isCurrentAdmin
+                                    ? "You cannot change your own role"
+                                    : "Edit user role"
+                                }
+                              >
+                                <Pencil className="size-3.5" />
+                                {isCurrentAdmin ? "You" : "Edit Role"}
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -318,6 +418,116 @@ export function AdminUsers() {
           </CardContent>
         </Card>
       </div>
+
+      {editingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-role-title"
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                <h2
+                  id="edit-role-title"
+                  className="text-xl font-bold text-slate-900 dark:text-white"
+                >
+                  Edit User Role
+                </h2>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Change the account role for this user.
+                </p>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                disabled={isUpdatingRole}
+                onClick={closeRoleEditor}
+                aria-label="Close dialog"
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+
+            <div className="mb-5 rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
+              <p className="font-semibold text-slate-900 dark:text-white">
+                {editingUser.name}
+              </p>
+              <p className="mt-1 break-all text-sm text-slate-500 dark:text-slate-400">
+                {editingUser.email}
+              </p>
+              <div className="mt-3">
+                <RoleBadge role={editingUser.role} />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="user-role"
+                className="text-sm font-semibold text-slate-700 dark:text-slate-300"
+              >
+                Select New Role
+              </label>
+
+              <select
+                id="user-role"
+                value={selectedRole}
+                onChange={(event) =>
+                  setSelectedRole(event.target.value as AdminUserRole)
+                }
+                disabled={isUpdatingRole}
+                className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:focus:ring-blue-950"
+              >
+                <option value="student">Student</option>
+                <option value="tutor">Tutor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+
+            {roleError && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+              >
+                <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                {roleError}
+              </div>
+            )}
+
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isUpdatingRole}
+                onClick={closeRoleEditor}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                type="button"
+                disabled={
+                  isUpdatingRole || selectedRole === editingUser.role
+                }
+                onClick={() => void handleUpdateRole()}
+                className="gap-2"
+              >
+                {isUpdatingRole ? (
+                  <>
+                    <LoaderCircle className="size-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  "Save Changes"
+                )}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -358,7 +568,9 @@ function RoleBadge({ role }: { role: AdminUser["role"] }) {
   };
 
   return (
-    <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${styles[role]}`}>
+    <span
+      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${styles[role]}`}
+    >
       {role}
     </span>
   );

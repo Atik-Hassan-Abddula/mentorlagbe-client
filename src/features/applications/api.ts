@@ -1,4 +1,5 @@
-﻿import { apiRequest } from "@/services/api";
+﻿
+import { apiRequest } from "@/services/api";
 
 import type {
   ApplicationListResponse,
@@ -38,6 +39,17 @@ export function updateApplicationStatus(
     {
       method: "PATCH",
       body: input,
+      token,
+    },
+  );
+}
+
+// Student: Delete own pending application.
+export function deleteApplication(applicationId: string, token: string) {
+  return apiRequest<{ success: boolean; message: string }>(
+    `/api/applications/${applicationId}`,
+    {
+      method: "DELETE",
       token,
     },
   );

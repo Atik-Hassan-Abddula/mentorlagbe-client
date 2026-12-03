@@ -19,3 +19,19 @@ export function getAllUsers(token: string) {
     cache: "no-store",
   });
 }
+
+export function updateUserRole(
+  userId: string,
+  role: AdminUserRole,
+  token: string,
+) {
+  return apiRequest<{
+    success: boolean;
+    message: string;
+    data: AdminUser;
+  }>(`/api/users/${userId}/role`, {
+    method: "PATCH",
+    token,
+    body: { role },
+  });
+}
