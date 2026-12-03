@@ -234,11 +234,11 @@ export function SignupForm({ role }: { role: SignupRole }) {
     <Card className="w-full border border-slate-200 bg-white text-slate-900 shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">
       <CardHeader className="gap-3 px-6 pt-7 pb-0 sm:px-8 sm:pt-8">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-100">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-100 dark:bg-blue-950/60 dark:ring-blue-900 dark:text-blue-400">
             <Icon className="size-5" aria-hidden="true" />
           </span>
 
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-primary ring-1 ring-blue-100">
+          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-primary ring-1 ring-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-900">
             {config.label}
           </span>
         </div>
@@ -306,7 +306,7 @@ export function SignupForm({ role }: { role: SignupRole }) {
                 updateField("name", event.target.value)
               }
               onBlur={() => handleBlur("name")}
-              className="h-11 bg-white text-base shadow-xs placeholder:text-slate-500 md:text-sm"
+              className="h-11 bg-white text-base shadow-xs placeholder:text-slate-500 dark:bg-slate-900 dark:placeholder:text-slate-400 md:text-sm"
             />
 
             {errors.name ? (
@@ -349,7 +349,7 @@ export function SignupForm({ role }: { role: SignupRole }) {
                 updateField("email", event.target.value)
               }
               onBlur={() => handleBlur("email")}
-              className="h-11 bg-white text-base shadow-xs placeholder:text-slate-500 md:text-sm"
+              className="h-11 bg-white text-base shadow-xs placeholder:text-slate-500 dark:bg-slate-900 dark:placeholder:text-slate-400 md:text-sm"
             />
 
             {errors.email ? (

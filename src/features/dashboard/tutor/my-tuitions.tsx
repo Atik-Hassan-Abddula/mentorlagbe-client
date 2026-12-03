@@ -280,7 +280,7 @@ export function MyTuitions() {
     return (
       <main className="flex flex-1 items-center justify-center px-4 py-16">
         <div
-          className="flex flex-col items-center gap-3 text-center text-sm font-medium text-slate-600"
+          className="flex flex-col items-center gap-3 text-center text-sm font-medium text-slate-600 dark:text-slate-400"
           role="status"
           aria-live="polite"
         >
@@ -564,14 +564,16 @@ export function MyTuitions() {
               {tuitions.map((tuition) => (
                 <Card
                   key={tuition._id}
-                  className="overflow-hidden rounded-2xl border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                  className="group overflow-hidden rounded-2xl border-slate-200 bg-white shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900"
                 >
                   {tuition.bannerImage && (
-                    <div className="h-40 overflow-hidden bg-slate-100 dark:bg-slate-800">
+                    <div className="media-zoom h-40 overflow-hidden bg-slate-100 dark:bg-slate-800">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={tuition.bannerImage}
                         alt={tuition.title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     </div>
@@ -699,7 +701,7 @@ export function MyTuitions() {
 
 function SummaryCard({ title, count }: { title: string; count: number }) {
   return (
-    <Card className="rounded-2xl border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <Card className="rounded-2xl border-slate-200 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900">
       <CardContent className="flex items-center justify-between gap-3 p-5">
         <div>
           <p className="text-sm text-slate-500 dark:text-slate-400">{title}</p>

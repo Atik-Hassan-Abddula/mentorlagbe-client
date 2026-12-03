@@ -123,9 +123,21 @@
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
+    transition:
+      background-color 300ms ease,
+      color 300ms ease;
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
@@ -205,5 +217,144 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-animated-border::before {
     animation: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Motion & interaction enhancements                                          */
+/* -------------------------------------------------------------------------- */
+
+#how-it-works {
+  scroll-margin-top: 5rem;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nav-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes image-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-enter {
+    animation: page-enter 450ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .nav-menu-enter {
+    animation: nav-menu-enter 220ms ease-out both;
+  }
+
+  .float-soft {
+    animation: float-soft 6s ease-in-out infinite;
+  }
+
+  .media-zoom img {
+    animation: image-fade-in 450ms ease-out both;
+    transition: transform 650ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .group:hover .media-zoom img,
+  .media-zoom:hover img {
+    transform: scale(1.04);
+  }
+
+  /* Apply only while the theme is changing so it never fights normal UI motion. */
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition-property:
+      background-color, border-color, color, fill, stroke, opacity, transform,
+      translate, rotate, scale !important;
+    transition-duration: 250ms !important;
+    transition-timing-function: ease !important;
+  }
+}
+
+/*
+ * Scroll-driven reveals are intentionally CSS-only: no observers, listeners,
+ * or animation frames. Browsers without support simply show the content.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear backwards;
+      animation-timeline: view();
+      animation-range: entry 5% entry 60%;
+    }
+
+    .reveal-grid > .reveal:nth-child(2) {
+      animation-range: entry 8% entry 64%;
+    }
+
+    .reveal-grid > .reveal:nth-child(3) {
+      animation-range: entry 12% entry 68%;
+    }
+
+    .reveal-grid > .reveal:nth-child(4) {
+      animation-range: entry 16% entry 72%;
+    }
+
+    .reveal-grid > .reveal:nth-child(5) {
+      animation-range: entry 20% entry 76%;
+    }
+
+    .reveal-grid > .reveal:nth-child(6) {
+      animation-range: entry 24% entry 80%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

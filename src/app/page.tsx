@@ -12,7 +12,6 @@ import {
   Target,
   Users,
   Wallet,
-  Clock3,
   UserRoundCheck,
 } from "lucide-react";
 
@@ -136,7 +135,7 @@ function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="mx-auto mb-12 max-w-2xl text-center">
+    <div className="reveal mx-auto mb-12 max-w-2xl text-center">
       <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
         {eyebrow}
       </p>
@@ -186,7 +185,7 @@ export default function Home() {
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/tuitions"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition duration-200 motion-safe:hover:-translate-y-0.5 hover:bg-blue-700 active:scale-[0.99]"
                 >
                   <Search className="size-4" />
                   Browse Tuitions
@@ -195,7 +194,7 @@ export default function Home() {
 
                 <Link
                   href="/sign-up"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-7 text-sm font-semibold text-slate-800 transition hover:border-blue-400 hover:bg-blue-50 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-blue-700 dark:hover:bg-slate-800"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-7 text-sm font-semibold text-slate-800 transition duration-200 hover:border-blue-400 hover:bg-blue-50 motion-safe:active:scale-[0.99] dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:border-blue-700 dark:hover:bg-slate-800"
                 >
                   Become a Tutor
                   <GraduationCap className="size-4" />
@@ -285,7 +284,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:flex">
+              <div className="float-soft absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:flex">
                 <div className="flex size-10 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
                   <CheckCircle2 className="size-5" />
                 </div>
@@ -304,7 +303,7 @@ export default function Home() {
 
         {/* Platform Highlights */}
         <section className="border-y border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-9 sm:px-6 md:grid-cols-4">
+          <div className="reveal mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-9 sm:px-6 md:grid-cols-4">
             {[
               { value: "Students", label: "Find learning support" },
               { value: "Tutors", label: "Discover teaching roles" },
@@ -332,7 +331,7 @@ export default function Home() {
               description="Explore different academic subjects and find learning opportunities that match your interests and goals."
             />
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="reveal-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {subjects.map((subject) => {
                 const Icon = subject.icon;
 
@@ -340,7 +339,7 @@ export default function Home() {
                   <Link
                     href="/tuitions"
                     key={subject.name}
-                    className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl hover:shadow-blue-950/5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
+                    className="reveal group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 motion-safe:hover:-translate-y-1 hover:border-blue-300 hover:shadow-xl hover:shadow-blue-950/5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-800"
                   >
                     <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white dark:bg-blue-950 dark:text-blue-400">
                       <Icon className="size-6" />
@@ -385,8 +384,8 @@ export default function Home() {
               description="Whether you are a student or a tutor, MentorLagbe makes getting started straightforward."
             />
 
-            <div className="grid gap-10 lg:grid-cols-2">
-              <div className="rounded-3xl border border-slate-200 bg-white p-7 dark:border-slate-800 dark:bg-slate-950 sm:p-9">
+            <div className="reveal-grid grid gap-10 lg:grid-cols-2">
+              <div className="reveal rounded-3xl border border-slate-200 bg-white p-7 dark:border-slate-800 dark:bg-slate-950 sm:p-9">
                 <div className="mb-8 flex items-center gap-3">
                   <div className="flex size-12 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
                     <GraduationCap className="size-6" />
@@ -436,7 +435,7 @@ export default function Home() {
                 </Link>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-7 dark:border-slate-800 dark:bg-slate-950 sm:p-9">
+              <div className="reveal rounded-3xl border border-slate-200 bg-white p-7 dark:border-slate-800 dark:bg-slate-950 sm:p-9">
                 <div className="mb-8 flex items-center gap-3">
                   <div className="flex size-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
                     <UserRoundCheck className="size-6" />
@@ -498,14 +497,14 @@ export default function Home() {
               description="A focused platform experience that helps students and tutors discover opportunities and connect more easily."
             />
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="reveal-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {features.map((feature) => {
                 const Icon = feature.icon;
 
                 return (
                   <div
                     key={feature.title}
-                    className="rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900"
+                    className="reveal rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 motion-safe:hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-900"
                   >
                     <div className="mb-5 flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
                       <Icon className="size-6" />
@@ -527,7 +526,7 @@ export default function Home() {
 
         {/* Location and Flexibility */}
         <section className="bg-slate-50 px-4 py-16 dark:bg-slate-900/50 sm:px-6">
-          <div className="mx-auto flex max-w-6xl flex-col gap-8 rounded-3xl border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-950 md:flex-row md:items-center md:justify-between md:p-12">
+          <div className="reveal mx-auto flex max-w-6xl flex-col gap-8 rounded-3xl border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-950 md:flex-row md:items-center md:justify-between md:p-12">
             <div className="max-w-2xl">
               <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
                 <MapPin className="size-6" />
@@ -545,7 +544,7 @@ export default function Home() {
 
             <Link
               href="/tuitions"
-              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition hover:bg-blue-700"
+              className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition duration-200 motion-safe:hover:-translate-y-0.5 hover:bg-blue-700 active:scale-[0.99]"
             >
               Explore Tuitions
               <ArrowRight className="size-4" />
@@ -562,8 +561,8 @@ export default function Home() {
               description="Discover the available platform plans and choose an option that suits your needs."
             />
 
-            <div className="mx-auto grid max-w-3xl gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-white p-7 dark:border-slate-800 dark:bg-slate-900">
+            <div className="reveal-grid mx-auto grid max-w-3xl gap-6 md:grid-cols-2">
+              <div className="reveal rounded-2xl border border-slate-200 bg-white p-7 transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900">
                 <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
                   Free Plan
                 </p>
@@ -578,13 +577,13 @@ export default function Home() {
 
                 <Link
                   href="/sign-up"
-                  className="mt-8 inline-flex h-11 w-full items-center justify-center rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 transition hover:border-blue-400 hover:bg-blue-50 dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
+                  className="mt-8 inline-flex h-11 w-full items-center justify-center rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 transition duration-200 hover:border-blue-400 hover:bg-blue-50 motion-safe:active:scale-[0.99] dark:border-slate-700 dark:text-white dark:hover:bg-slate-800"
                 >
                   Get Started
                 </Link>
               </div>
 
-              <div className="relative overflow-hidden rounded-2xl border border-blue-600 bg-gradient-to-br from-blue-700 to-indigo-800 p-7 text-white shadow-xl shadow-blue-950/15">
+              <div className="reveal relative overflow-hidden rounded-2xl border border-blue-600 bg-gradient-to-br from-blue-700 to-indigo-800 p-7 text-white shadow-xl shadow-blue-950/15 transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-2xl hover:shadow-blue-950/25">
                 <div className="absolute -right-10 -top-10 size-40 rounded-full bg-white/10 blur-2xl" />
 
                 <div className="relative">
@@ -603,7 +602,7 @@ export default function Home() {
 
                   <Link
                     href="/pricing"
-                    className="mt-8 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
+                    className="mt-8 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-blue-700 transition duration-200 hover:bg-blue-50 motion-safe:active:scale-[0.99]"
                   >
                     Explore Pro Plans
                     <ArrowRight className="size-4" />
@@ -616,7 +615,7 @@ export default function Home() {
 
         {/* Final CTA */}
         <section className="px-4 pb-20 sm:px-6 sm:pb-24">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-700 via-blue-700 to-indigo-800 px-6 py-16 text-center text-white sm:px-12 sm:py-20">
+          <div className="reveal relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-700 via-blue-700 to-indigo-800 px-6 py-16 text-center text-white shadow-xl shadow-blue-950/10 sm:px-12 sm:py-20">
             <div className="pointer-events-none absolute -left-20 -top-20 size-64 rounded-full bg-white/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-20 -right-20 size-64 rounded-full bg-indigo-300/20 blur-3xl" />
 
@@ -637,7 +636,7 @@ export default function Home() {
               <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
                 <Link
                   href="/sign-up"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-7 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-7 text-sm font-semibold text-blue-700 transition duration-200 motion-safe:hover:-translate-y-0.5 hover:bg-blue-50 active:scale-[0.99]"
                 >
                   Join MentorLagbe
                   <ArrowRight className="size-4" />
@@ -645,7 +644,7 @@ export default function Home() {
 
                 <Link
                   href="/tuitions"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-white/40 px-7 text-sm font-semibold text-white transition hover:bg-white/10"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-white/40 px-7 text-sm font-semibold text-white transition duration-200 hover:bg-white/10 motion-safe:active:scale-[0.99]"
                 >
                   Browse Tuitions
                 </Link>

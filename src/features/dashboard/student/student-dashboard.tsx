@@ -77,7 +77,7 @@ export function StudentDashboard() {
     return (
       <main className="flex flex-1 items-center justify-center px-4 py-16">
         <div
-          className="flex flex-col items-center gap-3 text-center text-sm font-medium text-slate-600"
+          className="flex flex-col items-center gap-3 text-center text-sm font-medium text-slate-600 dark:text-slate-400"
           role="status"
           aria-live="polite"
         >

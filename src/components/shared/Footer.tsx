@@ -17,7 +17,7 @@ const quickLinks = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-slate-950 text-slate-300">
+    <footer className="border-t border-slate-200 bg-slate-50 text-slate-700 transition-colors duration-300 dark:border-white/10 dark:bg-slate-950 dark:text-slate-300">
       <div className="mx-auto max-w-7xl px-6 pb-8 pt-16 lg:px-8">
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
 
@@ -31,12 +31,12 @@ export default function Footer() {
                 <GraduationCap size={24} />
               </span>
 
-              <span className="text-xl font-bold text-white">
-                Mentor<span className="text-blue-500">Lagbe</span>
+              <span className="text-xl font-bold text-slate-900 dark:text-white">
+                Mentor<span className="text-blue-600 dark:text-blue-500">Lagbe</span>
               </span>
             </Link>
 
-            <p className="max-w-xs text-sm leading-7 text-slate-400">
+            <p className="max-w-xs text-sm leading-7 text-slate-600 dark:text-slate-400">
               Connecting students with the right tutors.
               Learn better, grow faster, and achieve your goals
               with MentorLagbe.
@@ -44,14 +44,13 @@ export default function Footer() {
 
             {/* Social Links */}
             <div className="mt-6 flex items-center gap-5">
-
               {/* Instagram */}
               <Link
                 href="https://instagram.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="text-slate-400 transition-colors hover:text-pink-500"
+                className="text-slate-500 transition-colors hover:text-pink-500 dark:text-slate-400"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -76,7 +75,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="text-slate-400 transition-colors hover:text-blue-500"
+                className="text-slate-500 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-500"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -95,7 +94,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="X"
-                className="text-slate-400 transition-colors hover:text-white"
+                className="text-slate-500 transition-colors hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -112,7 +111,7 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div>
-            <h3 className="mb-6 text-base font-semibold text-white">
+            <h3 className="mb-6 text-base font-semibold text-slate-900 dark:text-white">
               Quick Links
             </h3>
 
@@ -121,7 +120,7 @@ export default function Footer() {
                 <li key={link.name}>
                   <Link
                     href={link.href}
-                    className="text-sm text-slate-400 transition-colors hover:text-blue-400"
+                    className="text-sm text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
                   >
                     {link.name}
                   </Link>
@@ -132,7 +131,7 @@ export default function Footer() {
 
           {/* Platform */}
           <div>
-            <h3 className="mb-6 text-base font-semibold text-white">
+            <h3 className="mb-6 text-base font-semibold text-slate-900 dark:text-white">
               Our Platform
             </h3>
 
@@ -140,7 +139,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/tuitions"
-                  className="text-sm text-slate-400 transition-colors hover:text-blue-400"
+                  className="text-sm text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
                 >
                   Find Tuitions
                 </Link>
@@ -149,7 +148,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/sign-up"
-                  className="text-sm text-slate-400 transition-colors hover:text-blue-400"
+                  className="text-sm text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
                 >
                   Become a Tutor
                 </Link>
@@ -158,7 +157,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/pricing"
-                  className="text-sm text-slate-400 transition-colors hover:text-blue-400"
+                  className="text-sm text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
                 >
                   Pricing Plans
                 </Link>
@@ -167,7 +166,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/sign-in"
-                  className="text-sm text-slate-400 transition-colors hover:text-blue-400"
+                  className="text-sm text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400"
                 >
                   Sign In
                 </Link>
@@ -177,7 +176,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h3 className="mb-6 text-base font-semibold text-white">
+            <h3 className="mb-6 text-base font-semibold text-slate-900 dark:text-white">
               Contact Us
             </h3>
 
@@ -185,9 +184,9 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <Mail
                   size={18}
-                  className="mt-0.5 shrink-0 text-blue-500"
+                  className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-500"
                 />
-                <span className="text-sm text-slate-400">
+                <span className="text-sm text-slate-600 dark:text-slate-400">
                   Email coming soon
                 </span>
               </li>
@@ -195,9 +194,9 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <Phone
                   size={18}
-                  className="mt-0.5 shrink-0 text-blue-500"
+                  className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-500"
                 />
-                <span className="text-sm text-slate-400">
+                <span className="text-sm text-slate-600 dark:text-slate-400">
                   Phone coming soon
                 </span>
               </li>
@@ -205,9 +204,9 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin
                   size={18}
-                  className="mt-0.5 shrink-0 text-blue-500"
+                  className="mt-0.5 shrink-0 text-blue-600 dark:text-blue-500"
                 />
-                <span className="text-sm text-slate-400">
+                <span className="text-sm text-slate-600 dark:text-slate-400">
                   Bangladesh
                 </span>
               </li>
@@ -224,12 +223,12 @@ export default function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-left">
-          <p className="text-sm text-slate-500">
-          © 2026 MentorLagbe. All rights reserved.
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-7 text-center sm:flex-row sm:text-left dark:border-white/10">
+          <p className="text-sm text-slate-500 dark:text-slate-500">
+            © 2026 MentorLagbe. All rights reserved.
           </p>
 
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-500">
             Made with <span className="text-red-500">♥</span> for better learning.
           </p>
         </div>

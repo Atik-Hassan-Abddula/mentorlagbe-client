@@ -392,7 +392,7 @@ export function SiteHeader() {
         <nav
           id="mobile-site-nav"
           aria-label="Mobile navigation"
-          className="border-t border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-950 lg:hidden"
+          className="nav-menu-enter max-h-[calc(100svh-4rem)] overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 py-4 shadow-lg shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-950 dark:shadow-black/20 lg:hidden"
         >
           <div className="flex flex-col gap-1.5">
             {PUBLIC_NAV_ITEMS.map((item) => {

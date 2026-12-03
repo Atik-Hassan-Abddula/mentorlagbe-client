@@ -45,7 +45,7 @@ function SummaryCard({
   iconClass: string;
 }) {
   return (
-    <Card className="rounded-2xl border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <Card className="rounded-2xl border-slate-200 bg-white shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900">
       <CardContent className="flex items-center justify-between gap-3 p-5">
         <div>
           <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -360,7 +360,7 @@ function QuickAction({
   onClick: () => void;
 }) {
   return (
-    <Card className="group rounded-2xl border-slate-200 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <Card className="group rounded-2xl border-slate-200 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900">
       <CardContent className="p-5">
         <span className="flex size-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white dark:bg-blue-950 dark:text-blue-400">
           <Icon className="size-5" />
@@ -399,7 +399,7 @@ function JourneyStep({
 }) {
   return (
     <div className="space-y-2">
-      <span className="text-sm font-extrabold tracking-widest text-blue-600">
+      <span className="text-sm font-extrabold tracking-widest text-blue-600 dark:text-blue-400">
         {number}
       </span>
 

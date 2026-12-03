@@ -20,6 +20,7 @@ import { getTuitionById } from "@/features/tuitions/api";
 import type { Tuition } from "@/features/tuitions/types";
 import { createApplication } from "@/features/applications/api";
 import { useAuth } from "@/features/auth/use-auth";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export default function TuitionDetailsPage() {
   const params = useParams<{ id: string }>();
@@ -139,21 +140,28 @@ export default function TuitionDetailsPage() {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-12 dark:bg-slate-950 sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <Link
-          href="/tuitions"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-teal-600 dark:text-slate-300"
-        >
-          <ArrowLeft className="size-4" />
-          Back to Tuitions
-        </Link>
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <Link
+            href="/tuitions"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-teal-600 dark:text-slate-300 dark:hover:text-teal-400"
+          >
+            <ArrowLeft className="size-4" />
+            Back to Tuitions
+          </Link>
+
+          <ThemeToggle />
+        </div>
 
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           {tuition.bannerImage ? (
-            <img
-              src={tuition.bannerImage}
-              alt={tuition.title}
-              className="h-56 w-full object-cover sm:h-72"
-            />
+            <div className="media-zoom overflow-hidden">
+              <img
+                src={tuition.bannerImage}
+                alt={tuition.title}
+                decoding="async"
+                className="h-56 w-full object-cover sm:h-72"
+              />
+            </div>
           ) : (
             <div className="flex h-56 items-center justify-center bg-gradient-to-r from-teal-600 to-cyan-700 sm:h-72">
               <GraduationCap className="size-24 text-white/80" />
@@ -346,7 +354,7 @@ export default function TuitionDetailsPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3.5 font-semibold text-white transition motion-safe:hover:-translate-y-0.5 hover:bg-teal-700 active:translate-y-0 active:scale-[0.99] disabled:pointer-events-none disabled:opacity-60 sm:w-auto"
                     >
                       {isSubmitting && (
                         <LoaderCircle className="size-5 animate-spin" />

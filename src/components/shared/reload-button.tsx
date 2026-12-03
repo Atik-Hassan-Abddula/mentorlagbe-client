@@ -21,12 +21,12 @@ export default function ReloadButton() {
       px-7 py-3.5 text-sm font-semibold text-white
       shadow-lg shadow-cyan-500/20
       transition-all duration-300
-      hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-500/30
-      active:scale-95 disabled:cursor-wait disabled:opacity-70"
+      motion-safe:hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-500/30
+      motion-safe:active:scale-95 disabled:cursor-wait disabled:opacity-70"
     >
       <RefreshCw
         size={18}
-        className={loading ? "animate-spin" : "transition-transform group-hover:rotate-180"}
+        className={loading ? "animate-spin" : "transition-transform motion-safe:group-hover:rotate-180"}
       />
       {loading ? "Reloading..." : "Try Again"}
     </button>

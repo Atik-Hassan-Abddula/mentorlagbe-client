@@ -15,6 +15,8 @@ export type Theme = "light" | "dark";
 const STORAGE_KEY = "mentorlagbe-theme";
 const THEME_CHANGE_EVENT = "mentorlagbe-theme-change";
 
+let themeTransitionTimer: number | undefined;
+
 type ThemeContextValue = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
@@ -122,6 +124,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setTheme = useCallback((nextTheme: Theme) => {
+    const root = document.documentElement;
+
+    root.classList.add("theme-transition");
+
+    if (themeTransitionTimer !== undefined) {
+      window.clearTimeout(themeTransitionTimer);
+    }
+
+    themeTransitionTimer = window.setTimeout(() => {
+      root.classList.remove("theme-transition");
+      themeTransitionTimer = undefined;
+    }, 300);
+
     applyThemeToDocument(nextTheme);
 
     try {

@@ -22,6 +22,7 @@ import {
   PlusCircle,
 } from "lucide-react";
 
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { useAuth, useLogout } from "@/features/auth";
 
 type DashboardRole = "student" | "tutor" | "admin";
@@ -100,11 +101,11 @@ export function DashboardShell({
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:h-svh ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(18rem,85vw)] flex-col border-r border-slate-200 bg-white shadow-2xl shadow-slate-950/10 transition-[transform,width] duration-300 dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:h-svh lg:shadow-none ${
           mobileOpen
             ? "translate-x-0"
             : "-translate-x-full lg:translate-x-0"
-        } ${collapsed ? "lg:w-20" : "w-72"}`}
+        } ${collapsed ? "lg:w-20" : "lg:w-72"}`}
       >
         {/* Brand */}
         <div className="flex h-20 items-center justify-between border-b border-slate-100 px-5 dark:border-slate-800">
@@ -131,7 +132,7 @@ export function DashboardShell({
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 lg:hidden"
             aria-label="Close sidebar"
           >
             <X className="size-5" />
@@ -163,7 +164,7 @@ export function DashboardShell({
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-2 overflow-y-auto px-4 py-6">
+        <nav className="flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-6">
           <p
             className={`mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 ${
               collapsed ? "lg:hidden" : ""
@@ -224,27 +225,29 @@ export function DashboardShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 lg:hidden"
+              className="shrink-0 rounded-xl border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
               aria-label="Open navigation menu"
             >
               <Menu className="size-5" />
             </button>
 
-            <div>
-              <p className="text-xs font-medium text-slate-400">
+            <div className="min-w-0">
+              <p className="hidden truncate text-xs font-medium text-slate-400 sm:block">
                 MentorLagbe / Dashboard
               </p>
-              <h1 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+              <h1 className="truncate text-base font-bold text-slate-900 dark:text-white sm:text-lg">
                 {currentPage?.label ?? "Dashboard"}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <ThemeToggle />
+
             {isLoading ? (
               <span className="text-sm text-slate-400">Loading...</span>
             ) : isAuthenticated && user ? (
@@ -275,7 +278,7 @@ export function DashboardShell({
                   type="button"
                   onClick={() => void handleLogout()}
                   disabled={isLoggingOut}
-                  className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-red-950/30"
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 px-2 py-2 text-sm font-semibold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:border-red-900 dark:hover:bg-red-950/30 dark:hover:text-red-300 sm:px-3"
                 >
                   <LogOut className="size-4" />
                   <span className="hidden sm:inline">

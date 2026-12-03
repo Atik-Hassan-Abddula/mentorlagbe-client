@@ -120,7 +120,7 @@ export function StudentOverview({
             return (
               <Card
                 key={stat.title}
-                className="rounded-2xl border-slate-200 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md dark:border-slate-800"
+                className="rounded-2xl border-slate-200 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800"
               >
                 <CardContent className="flex items-center justify-between p-5">
                   <div>

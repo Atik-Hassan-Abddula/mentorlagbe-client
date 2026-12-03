@@ -28,7 +28,7 @@ export default function SignUpPage() {
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all motion-safe:hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-5 flex size-14 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
               <GraduationCap size={30} />
             </div>
@@ -52,7 +52,7 @@ export default function SignUpPage() {
             </Button>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all motion-safe:hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-5 flex size-14 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
               <UserRoundCheck size={30} />
             </div>

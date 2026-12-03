@@ -233,7 +233,7 @@ export function TutorApplicants() {
 
         {/* Application Statistics */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="rounded-2xl">
+          <Card className="rounded-2xl transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5">
             <CardContent className="p-5">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Total Applicants
@@ -244,7 +244,7 @@ export function TutorApplicants() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl">
+          <Card className="rounded-2xl transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5">
             <CardContent className="p-5">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Pending
@@ -255,7 +255,7 @@ export function TutorApplicants() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl">
+          <Card className="rounded-2xl transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5">
             <CardContent className="p-5">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Accepted
@@ -266,7 +266,7 @@ export function TutorApplicants() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl">
+          <Card className="rounded-2xl transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5">
             <CardContent className="p-5">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Rejected
@@ -330,7 +330,7 @@ export function TutorApplicants() {
               </h2>
 
               <p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
-                You haven't received any applications yet. Once students apply
+                You haven&apos;t received any applications yet. Once students apply
                 to your approved tuition posts, their applications will appear here.
               </p>
 
@@ -363,7 +363,7 @@ export function TutorApplicants() {
               return (
                 <Card
                   key={application._id}
-                  className="overflow-hidden rounded-2xl border-slate-200 shadow-sm transition hover:shadow-md dark:border-slate-800"
+                  className="overflow-hidden rounded-2xl border-slate-200 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800"
                 >
                   <CardContent className="space-y-5 p-5 sm:p-6">
 

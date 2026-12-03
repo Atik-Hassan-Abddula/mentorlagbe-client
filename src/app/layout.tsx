@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { BackToTop } from "@/components/shared/back-to-top";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/features/auth";
@@ -41,7 +42,8 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             {children}
-             <Footer />
+            <Footer />
+            <BackToTop />
             <Toaster />
           </AuthProvider>
         </ThemeProvider>

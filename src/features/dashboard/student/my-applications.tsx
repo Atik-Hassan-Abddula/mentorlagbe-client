@@ -177,7 +177,7 @@ export function MyApplications() {
 
         {/* Application Count */}
         <div className="grid gap-4 sm:grid-cols-3">
-          <Card className="rounded-2xl">
+          <Card className="rounded-2xl transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5">
             <CardContent className="p-5">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Total Applications
@@ -188,7 +188,7 @@ export function MyApplications() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl">
+          <Card className="rounded-2xl transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5">
             <CardContent className="p-5">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Pending Applications
@@ -199,7 +199,7 @@ export function MyApplications() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl">
+          <Card className="rounded-2xl transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5">
             <CardContent className="p-5">
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 Accepted Applications
@@ -263,7 +263,7 @@ export function MyApplications() {
               </h2>
 
               <p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">
-                You haven't applied to any tuition yet. Explore available
+                You haven&apos;t applied to any tuition yet. Explore available
                 tuition opportunities and find the right mentor.
               </p>
 
@@ -293,7 +293,7 @@ export function MyApplications() {
             {applications.map((application) => (
               <Card
                 key={application._id}
-                className="overflow-hidden rounded-2xl border-slate-200 shadow-sm transition hover:shadow-md dark:border-slate-800"
+                className="overflow-hidden rounded-2xl border-slate-200 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800"
               >
                 <CardContent className="space-y-5 p-5 sm:p-6">
 

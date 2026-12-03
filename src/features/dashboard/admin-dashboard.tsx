@@ -213,7 +213,7 @@ export function AdminDashboard() {
     return (
       <main className="flex flex-1 items-center justify-center px-4 py-16">
         <div
-          className="flex flex-col items-center gap-3 text-center text-sm font-medium text-slate-600"
+          className="flex flex-col items-center gap-3 text-center text-sm font-medium text-slate-600 dark:text-slate-400"
           role="status"
           aria-live="polite"
         >
@@ -250,7 +250,7 @@ export function AdminDashboard() {
             variant="outline"
             disabled={isLoggingOut}
             onClick={() => void handleLogout()}
-            className="gap-2 self-start border-slate-200 bg-white text-slate-700 hover:bg-red-50 hover:text-destructive sm:self-auto"
+            className="gap-2 self-start border-slate-200 bg-white text-slate-700 hover:bg-red-50 hover:text-destructive dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-red-950/40 dark:hover:text-red-300 sm:self-auto"
           >
             {isLoggingOut ? (
               <LoaderCircle className="size-4 animate-spin" />
@@ -475,7 +475,7 @@ function SummaryCard({
   icon: typeof BookOpen;
 }) {
   return (
-    <Card className="rounded-2xl border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <Card className="rounded-2xl border-slate-200 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900">
       <CardContent className="flex items-center justify-between gap-3 p-5">
         <div>
           <p className="text-sm text-slate-500 dark:text-slate-400">

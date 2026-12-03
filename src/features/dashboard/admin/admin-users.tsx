@@ -119,7 +119,7 @@ export function AdminUsers() {
   if (isLoading || !isAuthenticated || !user || role !== "admin") {
     return (
       <main className="flex flex-1 items-center justify-center py-16">
-        <div className="flex items-center gap-3 text-sm text-slate-500">
+        <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
           <LoaderCircle className="size-5 animate-spin text-blue-600" />
           Checking admin access...
         </div>
@@ -258,7 +258,7 @@ export function AdminUsers() {
                   Showing {filteredUsers.length} of {users.length} users
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <div className="overflow-x-auto overscroll-x-contain rounded-xl border border-slate-200 [scrollbar-width:thin] dark:border-slate-800">
                   <table className="w-full min-w-[700px] text-left text-sm">
                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                       <tr>
@@ -332,7 +332,7 @@ function SummaryCard({
   icon: typeof Users;
 }) {
   return (
-    <Card className="rounded-2xl border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <Card className="rounded-2xl border-slate-200 shadow-sm transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-950/5 dark:border-slate-800 dark:bg-slate-900">
       <CardContent className="flex items-center justify-between p-5">
         <div>
           <p className="text-sm text-slate-500 dark:text-slate-400">

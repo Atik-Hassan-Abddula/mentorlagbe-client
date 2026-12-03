@@ -197,11 +197,11 @@ export function LoginForm() {
     <Card className="w-full gap-0 overflow-hidden rounded-2xl border-0 bg-white py-0 shadow-xl shadow-slate-900/[0.05] ring-1 ring-slate-200/80 dark:bg-slate-900">
       <CardHeader className="gap-3 px-6 pt-7 pb-0 sm:px-8 sm:pt-8">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-100">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-blue-50 text-primary ring-1 ring-blue-100 dark:bg-blue-950/60 dark:ring-blue-900 dark:text-blue-400">
             <LogIn className="size-5" aria-hidden="true" />
           </span>
 
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-primary ring-1 ring-blue-100">
+          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-primary ring-1 ring-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-900">
             Member sign in
           </span>
         </div>
