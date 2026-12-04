@@ -116,6 +116,16 @@ export default function TuitionDetailsPage() {
       return;
     }
 
+    // Validate preferred schedule
+    const schedule = preferredSchedule.trim();
+
+    if (schedule.length < 2) {
+      setApplicationError(
+        "Preferred Schedule must be at least 2 characters long.",
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     setApplicationError("");
     setSuccessMessage("");
@@ -124,8 +134,8 @@ export default function TuitionDetailsPage() {
       await createApplication(
         {
           tuitionId: params.id,
-          studentPhone,
-          preferredSchedule,
+          studentPhone: studentPhone.trim(),
+          preferredSchedule: schedule,
           studentNote: studentNote.trim() || undefined,
         },
         token,
@@ -511,6 +521,7 @@ export default function TuitionDetailsPage() {
                         id="preferredSchedule"
                         type="text"
                         required
+                        minLength={2}
                         value={preferredSchedule}
                         onChange={(event) =>
                           setPreferredSchedule(event.target.value)
