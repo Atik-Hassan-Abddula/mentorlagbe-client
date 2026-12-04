@@ -24,6 +24,7 @@ import {
 } from "@/features/tuitions/api";
 import type { Tuition } from "@/features/tuitions/types";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { BookmarkButton } from "@/features/bookmarks/components/bookmark-button";
 
 const PAGE_LIMIT = 6;
 
@@ -364,13 +365,22 @@ export default function TuitionsPage() {
                     </div>
 
                     <div className="flex flex-1 flex-col p-5">
-                      <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                        {tuition.title}
-                      </h3>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                            {tuition.title}
+                          </h3>
 
-                      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                        {tuition.classLevel}
-                      </p>
+                          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                            {tuition.classLevel}
+                          </p>
+                        </div>
+
+                        <BookmarkButton
+                          tuitionId={tuition._id}
+                          className="shrink-0 px-3"
+                        />
+                      </div>
 
                       <div className="mt-5 space-y-3">
                         <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">

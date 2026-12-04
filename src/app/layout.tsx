@@ -1,9 +1,14 @@
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
 import { BackToTop } from "@/components/shared/back-to-top";
 import { ThemeProvider } from "@/components/shared/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+
 import { AuthProvider } from "@/features/auth";
+import { BookmarkProvider } from "@/features/bookmarks/bookmark-provider";
+
 import "./globals.css";
 import Footer from "@/components/shared/Footer";
 
@@ -38,13 +43,16 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
+
       <body className="flex min-h-full flex-col transition-colors duration-200">
         <ThemeProvider>
           <AuthProvider>
-            {children}
-            <Footer />
-            <BackToTop />
-            <Toaster />
+            <BookmarkProvider>
+              {children}
+              <Footer />
+              <BackToTop />
+              <Toaster />
+            </BookmarkProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

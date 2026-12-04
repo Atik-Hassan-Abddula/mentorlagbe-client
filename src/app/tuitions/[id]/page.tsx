@@ -21,6 +21,7 @@ import type { Tuition } from "@/features/tuitions/types";
 import { createApplication } from "@/features/applications/api";
 import { useAuth } from "@/features/auth/use-auth";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { BookmarkButton } from "@/features/bookmarks/components/bookmark-button";
 
 export default function TuitionDetailsPage() {
   const params = useParams<{ id: string }>();
@@ -173,9 +174,12 @@ export default function TuitionDetailsPage() {
               <span className="rounded-full bg-teal-100 px-4 py-1.5 text-sm font-semibold text-teal-700 dark:bg-teal-900/50 dark:text-teal-300">
                 {tuition.subject}
               </span>
+
               <span className="rounded-full bg-slate-100 px-4 py-1.5 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                 {tuition.mode}
               </span>
+
+              <BookmarkButton tuitionId={tuition._id} />
             </div>
 
             <h1 className="mt-5 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">
