@@ -2,27 +2,39 @@
 
 # 🎓 MentorLagbe
 
-\<p align="center">
-&#x20; \<strong>Find the Right Tutor. Build a Brighter Future.\</strong>
-\</p>
+<p align="center">
+  **Find the Right Tutor. Build a Brighter Future.**
+</p>
 
-\<p align="center">
-&#x20; A smarter way to connect students with qualified tutors.
-\</p>
+<p align="center">
+  A smarter way to connect students with qualified tutors.
+</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js&logoColor=white](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge\&logo=next.js\&logoColor=white)" alt="Next.js" />   \<img src="[https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge\&logo=react\&logoColor=black)" alt="React" />   \<img src="[https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)" alt="TypeScript" />   \<img src="[https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge\&logo=tailwind-css\&logoColor=white)" alt="Tailwind CSS" />   \<img src="[https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge\&logo=mongodb\&logoColor=white)" alt="MongoDB" />   \<img src="[https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white](https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge\&logo=stripe\&logoColor=white)" alt="Stripe" /> \</p>
+<p align="center">
 
-\<p align="center">   \<a href="[https://mentor-teal-nine.vercel.app/](https://mentor-teal-nine.vercel.app/)">     \<img src="[https://img.shields.io/badge/Live_Demo-Visit_Website-2563EB?style=for-the-badge&logo=vercel&logoColor=white](https://img.shields.io/badge/Live_Demo-Visit_Website-2563EB?style=for-the-badge\&logo=vercel\&logoColor=white)" alt="Live Demo" />   \</a>   \<a href="[https://github.com/Atik-Hassan-Abddula](https://github.com/Atik-Hassan-Abddula)">     \<img src="[https://img.shields.io/badge/GitHub-View_Profile-181717?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/GitHub-View_Profile-181717?style=for-the-badge\&logo=github\&logoColor=white)" alt="GitHub Profile" />   \</a> \</p>
+![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Stripe](https://img.shields.io/badge/Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white)
+
+</p>
+
+<p align="center">
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Website-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://mentor-teal-nine.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-View_Profile-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Atik-Hassan-Abddula)
+
+</p>
 
 ---
 
 ## 🌐 Live Preview
 
-\<p align="center">   \<a href="[https://mentor-teal-nine.vercel.app/](https://mentor-teal-nine.vercel.app/)">     \<strong>🚀 Explore MentorLagbe Live\</strong>   \</a> \</p>
+**Live Website:** https://mentor-teal-nine.vercel.app/
 
-**Live Website:** [https://mentor-teal-nine.vercel.app/](https://mentor-teal-nine.vercel.app/)
-
-**Backend API:** [https://mentor-server-ten.vercel.app](https://mentor-server-ten.vercel.app)
+**Backend API:** https://mentor-server-ten.vercel.app
 
 ---
 
@@ -58,7 +70,6 @@ The platform includes dedicated dashboards, tuition management, application trac
 - Track applicants and application statuses.
 - Manage teaching profiles.
 - Access premium subscription features.
-- Manage tuition-related activities.
 
 ### 🛡️ Admin Features
 
@@ -83,19 +94,19 @@ The platform includes dedicated dashboards, tuition management, application trac
 
 ## 🧰 Technology Stack
 
-| Technology   | Purpose               |
-| ------------ | --------------------- |
-| Next.js 16   | Frontend framework    |
-| React 19     | Component-based UI    |
-| TypeScript   | Type safety           |
+| Technology | Purpose |
+|---|---|
+| Next.js 16 | Frontend framework |
+| React 19 | Component-based UI |
+| TypeScript | Type safety |
 | Tailwind CSS | Utility-first styling |
-| shadcn/ui    | UI components         |
-| Lucide React | Icon library          |
-| Sonner       | Toast notifications   |
-| Node.js      | Backend runtime       |
-| Express.js   | REST API              |
-| MongoDB      | Database              |
-| Stripe       | Subscription payments |
+| shadcn/ui | UI components |
+| Lucide React | Icon library |
+| Sonner | Toast notifications |
+| Node.js | Backend runtime |
+| Express.js | REST API |
+| MongoDB | Database |
+| Stripe | Subscription payments |
 
 ---
 
@@ -130,14 +141,12 @@ The platform includes dedicated dashboards, tuition management, application trac
 mentorlagbe-client/
 │
 ├── public/
-│
 ├── src/
 │   ├── app/
 │   │   ├── dashboard/
 │   │   │   ├── admin/
 │   │   │   ├── student/
 │   │   │   └── tutor/
-│   │   │
 │   │   ├── pricing/
 │   │   ├── tuitions/
 │   │   ├── payment/
@@ -145,13 +154,11 @@ mentorlagbe-client/
 │   │   ├── sign-in/
 │   │   ├── sign-up/
 │   │   └── page.tsx
-│   │
 │   ├── components/
 │   ├── features/
 │   ├── hooks/
 │   ├── lib/
 │   └── types/
-│
 ├── .env.local
 ├── next.config.ts
 ├── package.json
@@ -164,8 +171,6 @@ mentorlagbe-client/
 ## ⚙️ Installation & Setup
 
 ### Prerequisites
-
-Make sure you have installed:
 
 - Node.js
 - npm
@@ -191,11 +196,9 @@ npm install
 
 ### 4. Configure Environment Variables
 
-Create a `.env.local` file in the root directory.
+Create a `.env.local` file in the project root.
 
-Add the environment variables required by your application.
-
-Use the exact variable names from your project's configuration.
+Add the environment variables required by your application. Use the exact variable names from your project configuration.
 
 **Important:** Never expose private credentials or commit environment files to GitHub.
 
@@ -205,7 +208,7 @@ Use the exact variable names from your project's configuration.
 npm run dev
 ```
 
-Open your browser:
+Open:
 
 ```text
 http://localhost:3000
@@ -215,21 +218,9 @@ http://localhost:3000
 
 ## 🏭 Production Build
 
-### TypeScript Validation
-
 ```bash
 npx tsc --noEmit
-```
-
-### Create Production Build
-
-```bash
 npm run build
-```
-
-### Start Production Server
-
-```bash
 npm run start
 ```
 
@@ -237,21 +228,21 @@ npm run start
 
 ## 🗺️ Main Application Routes
 
-| Route                | Description          |
-| -------------------- | -------------------- |
-| `/`                  | Landing page         |
-| `/tuitions`          | Tuition listings     |
-| `/tuitions/[id]`     | Tuition details      |
-| `/pricing`           | Subscription plans   |
-| `/sign-in`           | User sign in         |
-| `/sign-up`           | User registration    |
-| `/signup/student`    | Student registration |
-| `/signup/tutor`      | Tutor registration   |
-| `/dashboard/student` | Student dashboard    |
-| `/dashboard/tutor`   | Tutor dashboard      |
-| `/dashboard/admin`   | Admin dashboard      |
-| `/payment/success`   | Successful payment   |
-| `/payment/cancel`    | Cancelled payment    |
+| Route | Description |
+|---|---|
+| `/` | Landing page |
+| `/tuitions` | Tuition listings |
+| `/tuitions/[id]` | Tuition details |
+| `/pricing` | Subscription plans |
+| `/sign-in` | User sign in |
+| `/sign-up` | User registration |
+| `/signup/student` | Student registration |
+| `/signup/tutor` | Tutor registration |
+| `/dashboard/student` | Student dashboard |
+| `/dashboard/tutor` | Tutor dashboard |
+| `/dashboard/admin` | Admin dashboard |
+| `/payment/success` | Successful payment |
+| `/payment/cancel` | Cancelled payment |
 
 ---
 
@@ -264,12 +255,10 @@ MentorLagbe integrates Stripe to support premium subscriptions.
 1. User selects a subscription plan.
 2. Frontend requests a checkout session from the backend.
 3. Backend creates a Stripe Checkout Session.
-4. User completes the checkout through Stripe.
+4. User completes checkout through Stripe.
 5. Stripe sends payment events to the backend webhook.
 6. Backend verifies the webhook signature.
 7. Payment records and subscription status are updated.
-
-Payment verification and subscription updates are handled by the backend.
 
 ---
 
@@ -287,33 +276,38 @@ Payment verification and subscription updates are handled by the backend.
 
 ## 🚀 Deployment
 
-The frontend is deployed on Vercel.
+**Frontend:** https://mentor-teal-nine.vercel.app/
 
-\<p align="center">   \<a href="[https://mentor-teal-nine.vercel.app/](https://mentor-teal-nine.vercel.app/)">     \<img src="[https://img.shields.io/badge/Deployed_on-Vercel-black?style=for-the-badge&logo=vercel&logoColor=white](https://img.shields.io/badge/Deployed_on-Vercel-black?style=for-the-badge\&logo=vercel\&logoColor=white)" alt="Deployed on Vercel" />   \</a> \</p>
+**Backend:** https://mentor-server-ten.vercel.app
 
-**Production URL:** [https://mentor-teal-nine.vercel.app/](https://mentor-teal-nine.vercel.app/)
-
-**Backend URL:** [https://mentor-server-ten.vercel.app](https://mentor-server-ten.vercel.app)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed_on-Vercel-black?style=for-the-badge&logo=vercel&logoColor=white)](https://mentor-teal-nine.vercel.app/)
 
 ---
 
 ## 👨‍💻 Developer
 
-\<p align="center">   \<strong>ATIK HASSAN\</strong>\<br />   Junior Full-Stack Web Developer \</p>
+<p align="center">
+  **ATIK HASSAN**<br/>
+  Junior Full-Stack Web Developer
+</p>
 
-\<p align="center">   \<a href="[https://github.com/Atik-Hassan-Abddula](https://github.com/Atik-Hassan-Abddula)">GitHub\</a>   •   \<a href="[https://www.linkedin.com/in/atik-hassan-2932a844b/](https://www.linkedin.com/in/atik-hassan-2932a844b/)">LinkedIn\</a>   •   \<a href="[https://atikhasan-portfolio.vercel.app/](https://atikhasan-portfolio.vercel.app/)">Portfolio\</a> \</p>
+<p align="center">
+  [GitHub](https://github.com/Atik-Hassan-Abddula) •
+  [LinkedIn](https://www.linkedin.com/in/atik-hassan-2932a844b/) •
+  [Portfolio](https://atikhasan-portfolio.vercel.app/)
+</p>
 
 ---
 
-\<p align="center">
-&#x20; \<strong>Learn Better. Teach Better. Grow Together.\</strong>
-\</p>
+<p align="center">
+  **Learn Better. Teach Better. Grow Together.**
+</p>
 
-\<p align="center">
-&#x20; Made with ❤️ by Atik Hassan
-\</p>
+<p align="center">
+  Made with ❤️ by Atik Hassan
+</p>
 
-\<p align="center">
-&#x20; © 2026 MentorLagbe. All Rights Reserved.
-\</p>
+<p align="center">
+  © 2026 MentorLagbe. All Rights Reserved.
+</p>
 
