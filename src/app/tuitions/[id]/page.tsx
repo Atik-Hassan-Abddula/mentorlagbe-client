@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -49,8 +48,9 @@ export default function TuitionDetailsPage() {
   const [applicationError, setApplicationError] = useState("");
 
   // Public reviews state
-  const [reviews, setReviews] =
-    useState<TuitionReviewsResponse["data"] | null>(null);
+  const [reviews, setReviews] = useState<TuitionReviewsResponse["data"] | null>(
+    null,
+  );
 
   const [isReviewsLoading, setIsReviewsLoading] = useState(true);
   const [reviewsError, setReviewsError] = useState<string | null>(null);
@@ -91,9 +91,7 @@ export default function TuitionDetailsPage() {
         setReviews(response.data);
       } catch (err) {
         setReviewsError(
-          err instanceof Error
-            ? err.message
-            : "Unable to load reviews.",
+          err instanceof Error ? err.message : "Unable to load reviews.",
         );
       } finally {
         setIsReviewsLoading(false);
@@ -138,9 +136,7 @@ export default function TuitionDetailsPage() {
         token,
       );
 
-      setSuccessMessage(
-        "Your application has been submitted successfully!",
-      );
+      setSuccessMessage("Your application has been submitted successfully!");
 
       setStudentPhone("");
       setPreferredSchedule("");
@@ -213,12 +209,24 @@ export default function TuitionDetailsPage() {
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           {/* Tuition Banner */}
           {tuition.bannerImage ? (
-            <div className="media-zoom h-56 w-full overflow-hidden sm:h-72">
+            <div className="relative h-56 w-full overflow-hidden bg-slate-900 sm:h-72">
+              {/* Background Image */}
+              <div
+                className="absolute inset-0 scale-110 bg-cover bg-center blur-xl"
+                style={{
+                  backgroundImage: `url("${tuition.bannerImage}")`,
+                }}
+              />
+
+              {/* Background Overlay */}
+              <div className="absolute inset-0 bg-black/20" />
+
+              {/* Original Full Image */}
               <img
                 src={tuition.bannerImage}
                 alt={tuition.title}
                 decoding="async"
-                className="h-full w-full object-cover object-center"
+                className="relative z-10 h-full w-full object-contain object-center"
               />
             </div>
           ) : (
@@ -406,13 +414,14 @@ export default function TuitionDetailsPage() {
                             </h3>
 
                             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                              {new Date(
-                                review.submittedAt,
-                              ).toLocaleDateString("en-BD", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                              })}
+                              {new Date(review.submittedAt).toLocaleDateString(
+                                "en-BD",
+                                {
+                                  day: "numeric",
+                                  month: "long",
+                                  year: "numeric",
+                                },
+                              )}
                             </p>
                           </div>
                         </div>
@@ -450,7 +459,8 @@ export default function TuitionDetailsPage() {
                   </h3>
 
                   <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                    Students haven't shared their experience with this tuition yet.
+                    Students haven't shared their experience with this tuition
+                    yet.
                   </p>
                 </div>
               )}
@@ -464,7 +474,8 @@ export default function TuitionDetailsPage() {
                 </h2>
 
                 <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                  Submit your information to apply for this learning opportunity.
+                  Submit your information to apply for this learning
+                  opportunity.
                 </p>
 
                 {successMessage ? (
@@ -540,9 +551,7 @@ export default function TuitionDetailsPage() {
                         id="studentNote"
                         rows={4}
                         value={studentNote}
-                        onChange={(event) =>
-                          setStudentNote(event.target.value)
-                        }
+                        onChange={(event) => setStudentNote(event.target.value)}
                         placeholder="Tell the tutor about your learning goals..."
                         className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
                       />
@@ -563,9 +572,7 @@ export default function TuitionDetailsPage() {
                         <LoaderCircle className="size-5 animate-spin" />
                       )}
 
-                      {isSubmitting
-                        ? "Submitting..."
-                        : "Apply for Tuition"}
+                      {isSubmitting ? "Submitting..." : "Apply for Tuition"}
                     </button>
                   </form>
                 )}
