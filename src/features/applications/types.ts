@@ -1,4 +1,11 @@
-﻿export type ApplicationStatus = "pending" | "accepted" | "rejected";
+﻿
+export type ApplicationStatus = "pending" | "accepted" | "rejected";
+
+export interface ApplicationReview {
+  rating: number;
+  feedback: string;
+  submittedAt: string;
+}
 
 export interface TuitionApplication {
   _id: string;
@@ -19,6 +26,8 @@ export interface TuitionApplication {
   studentNote?: string;
 
   status: ApplicationStatus;
+  review?: ApplicationReview;
+
   appliedAt: string;
   createdAt: string;
   updatedAt: string;
@@ -45,4 +54,23 @@ export interface CreateApplicationInput {
 
 export interface UpdateApplicationStatusInput {
   status: "accepted" | "rejected";
+}
+
+export interface SubmitReviewInput {
+  rating: number;
+  feedback: string;
+}
+
+export interface TuitionReviewsResponse {
+  success: boolean;
+  data: {
+    averageRating: number;
+    totalReviews: number;
+    reviews: {
+      studentName: string;
+      rating: number;
+      feedback: string;
+      submittedAt: string;
+    }[];
+  };
 }

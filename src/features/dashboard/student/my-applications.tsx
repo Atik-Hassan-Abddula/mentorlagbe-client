@@ -16,6 +16,8 @@ import {
   CheckCircle2,
   Trash2,
   X,
+  Star,
+  Send,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -24,6 +26,7 @@ import { useAuth, getDashboardPathForRole } from "@/features/auth";
 import {
   getApplications,
   deleteApplication,
+  submitApplicationReview,
 } from "@/features/applications/api";
 import type { TuitionApplication } from "@/features/applications/types";
 
@@ -90,6 +93,17 @@ export function MyApplications() {
     useState<TuitionApplication | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Review form states.
+  const [reviewApplicationId, setReviewApplicationId] = useState<string | null>(
+    null,
+  );
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewFeedback, setReviewFeedback] = useState("");
+  const [submittingReviewId, setSubmittingReviewId] = useState<string | null>(
+    null,
+  );
+  const [reviewError, setReviewError] = useState<string | null>(null);
 
   // Student authentication protection.
   useEffect(() => {
@@ -178,6 +192,85 @@ export function MyApplications() {
       );
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  // Open or close the review form.
+  const toggleReviewForm = (applicationId: string) => {
+    if (submittingReviewId) return;
+
+    if (reviewApplicationId === applicationId) {
+      setReviewApplicationId(null);
+      setReviewError(null);
+      return;
+    }
+
+    setReviewApplicationId(applicationId);
+    setReviewRating(5);
+    setReviewFeedback("");
+    setReviewError(null);
+  };
+
+  // Submit review for an accepted application.
+  const handleSubmitReview = async (application: TuitionApplication) => {
+    if (!token || submittingReviewId) return;
+
+    if (application.status !== "accepted" || application.review) {
+      return;
+    }
+
+    const feedback = reviewFeedback.trim();
+
+    if (reviewRating < 1 || reviewRating > 5) {
+      setReviewError("Please select a rating between 1 and 5 stars.");
+      return;
+    }
+
+    if (feedback.length < 5) {
+      setReviewError("Feedback must contain at least 5 characters.");
+      return;
+    }
+
+    if (feedback.length > 1000) {
+      setReviewError("Feedback cannot exceed 1000 characters.");
+      return;
+    }
+
+    setSubmittingReviewId(application._id);
+    setReviewError(null);
+
+    try {
+      const response = await submitApplicationReview(
+        application._id,
+        {
+          rating: reviewRating,
+          feedback,
+        },
+        token,
+      );
+
+      setApplications((current) =>
+        current.map((app) =>
+          app._id === application._id
+            ? {
+                ...app,
+                review: response.data.review,
+              }
+            : app,
+        ),
+      );
+
+      setReviewApplicationId(null);
+      setReviewFeedback("");
+      setReviewRating(5);
+    } catch (err) {
+      setReviewError(
+        err instanceof Error
+          ? err.message
+          : "Unable to submit your review. Please try again.",
+      );
+    } finally {
+      setSubmittingReviewId(null);
     }
   };
 
@@ -429,6 +522,201 @@ export function MyApplications() {
                       <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-300">
                         {application.studentNote}
                       </p>
+                    </div>
+                  )}
+
+                  {/* Review Section */}
+                  {application.status === "accepted" && (
+                    <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
+                      {application.review ? (
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/20">
+                          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                            <div>
+                              <p className="font-bold text-emerald-800 dark:text-emerald-400">
+                                Your Review
+                              </p>
+
+                              <div className="mt-2 flex items-center gap-1">
+                                {Array.from({ length: 5 }, (_, index) => (
+                                  <Star
+                                    key={index}
+                                    className={`size-5 ${
+                                      index < application.review!.rating
+                                        ? "fill-amber-400 text-amber-400"
+                                        : "text-slate-300 dark:text-slate-600"
+                                    }`}
+                                  />
+                                ))}
+
+                                <span className="ml-2 text-sm font-bold text-slate-700 dark:text-slate-300">
+                                  {application.review.rating}/5
+                                </span>
+                              </div>
+                            </div>
+
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                              {formatDate(application.review.submittedAt)}
+                            </span>
+                          </div>
+
+                          <p className="mt-3 text-sm leading-6 text-slate-700 dark:text-slate-300">
+                            {application.review.feedback}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          <div>
+                            <h4 className="font-bold text-slate-900 dark:text-white">
+                              Share Your Experience
+                            </h4>
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                              Your application was accepted. Rate your tutor
+                              and share your feedback.
+                            </p>
+                          </div>
+
+                          {reviewApplicationId === application._id ? (
+                            <form
+                              onSubmit={(event) => {
+                                event.preventDefault();
+                                void handleSubmitReview(application);
+                              }}
+                              className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50"
+                            >
+                              {/* Star Rating */}
+                              <div>
+                                <label className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                  Your Rating
+                                </label>
+
+                                <div className="mt-2 flex flex-wrap items-center gap-1">
+                                  {Array.from({ length: 5 }, (_, index) => {
+                                    const rating = index + 1;
+
+                                    return (
+                                      <button
+                                        key={rating}
+                                        type="button"
+                                        disabled={
+                                          submittingReviewId === application._id
+                                        }
+                                        onClick={() => setReviewRating(rating)}
+                                        aria-label={`Rate ${rating} out of 5 stars`}
+                                        aria-pressed={reviewRating === rating}
+                                        className="rounded-md p-1 transition hover:scale-110 disabled:cursor-not-allowed"
+                                      >
+                                        <Star
+                                          className={`size-8 ${
+                                            rating <= reviewRating
+                                              ? "fill-amber-400 text-amber-400"
+                                              : "text-slate-300 dark:text-slate-600"
+                                          }`}
+                                        />
+                                      </button>
+                                    );
+                                  })}
+
+                                  <span className="ml-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                                    {reviewRating}/5
+                                  </span>
+                                </div>
+                              </div>
+
+                              {/* Feedback */}
+                              <div>
+                                <label
+                                  htmlFor={`review-feedback-${application._id}`}
+                                  className="text-sm font-semibold text-slate-800 dark:text-slate-200"
+                                >
+                                  Your Feedback
+                                </label>
+
+                                <textarea
+                                  id={`review-feedback-${application._id}`}
+                                  value={reviewFeedback}
+                                  onChange={(event) =>
+                                    setReviewFeedback(event.target.value)
+                                  }
+                                  placeholder="Share your experience with this tutor..."
+                                  rows={4}
+                                  maxLength={1000}
+                                  required
+                                  disabled={
+                                    submittingReviewId === application._id
+                                  }
+                                  className="mt-2 w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                                />
+
+                                <p className="mt-1 text-right text-xs text-slate-500 dark:text-slate-400">
+                                  {reviewFeedback.length}/1000 characters
+                                </p>
+                              </div>
+
+                              {/* Review Error */}
+                              {reviewError && (
+                                <div
+                                  role="alert"
+                                  className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+                                >
+                                  <AlertCircle className="mt-0.5 size-4 shrink-0" />
+                                  {reviewError}
+                                </div>
+                              )}
+
+                              {/* Actions */}
+                              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  disabled={
+                                    submittingReviewId === application._id
+                                  }
+                                  onClick={() => {
+                                    setReviewApplicationId(null);
+                                    setReviewError(null);
+                                  }}
+                                >
+                                  Cancel
+                                </Button>
+
+                                <Button
+                                  type="submit"
+                                  disabled={
+                                    submittingReviewId === application._id ||
+                                    reviewFeedback.trim().length < 5
+                                  }
+                                  className="gap-2"
+                                >
+                                  {submittingReviewId === application._id ? (
+                                    <>
+                                      <LoaderCircle className="size-4 animate-spin" />
+                                      Submitting...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Send className="size-4" />
+                                      Submit Review
+                                    </>
+                                  )}
+                                </Button>
+                              </div>
+                            </form>
+                          ) : (
+                            <div className="flex justify-start">
+                              <Button
+                                type="button"
+                                onClick={() =>
+                                  toggleReviewForm(application._id)
+                                }
+                                className="gap-2"
+                              >
+                                <Star className="size-4" />
+                                Write a Review
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
 

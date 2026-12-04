@@ -6,6 +6,8 @@ import type {
   ApplicationResponse,
   CreateApplicationInput,
   UpdateApplicationStatusInput,
+  SubmitReviewInput,
+  TuitionReviewsResponse,
 } from "./types";
 
 // Get applications for the authenticated user.
@@ -51,6 +53,32 @@ export function deleteApplication(applicationId: string, token: string) {
     {
       method: "DELETE",
       token,
+    },
+  );
+}
+
+// Student: Submit a review for an accepted application.
+export function submitApplicationReview(
+  applicationId: string,
+  input: SubmitReviewInput,
+  token: string,
+) {
+  return apiRequest<ApplicationResponse>(
+    `/api/applications/${applicationId}/review`,
+    {
+      method: "POST",
+      body: input,
+      token,
+    },
+  );
+}
+
+// Public: Get reviews for a tuition post.
+export function getTuitionReviews(tuitionId: string) {
+  return apiRequest<TuitionReviewsResponse>(
+    `/api/tuitions/${tuitionId}/reviews`,
+    {
+      method: "GET",
     },
   );
 }
