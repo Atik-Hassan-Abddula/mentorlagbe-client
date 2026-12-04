@@ -25,9 +25,7 @@ import {
   getTuitionReviews,
 } from "@/features/applications/api";
 
-import type {
-  TuitionReviewsResponse,
-} from "@/features/applications/types";
+import type { TuitionReviewsResponse } from "@/features/applications/types";
 
 import { useAuth } from "@/features/auth/use-auth";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -116,7 +114,6 @@ export default function TuitionDetailsPage() {
       return;
     }
 
-    // Validate preferred schedule
     const schedule = preferredSchedule.trim();
 
     if (schedule.length < 2) {
@@ -216,12 +213,12 @@ export default function TuitionDetailsPage() {
         <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           {/* Tuition Banner */}
           {tuition.bannerImage ? (
-            <div className="media-zoom overflow-hidden">
+            <div className="media-zoom h-56 w-full overflow-hidden sm:h-72">
               <img
                 src={tuition.bannerImage}
                 alt={tuition.title}
                 decoding="async"
-                className="h-56 w-full object-cover sm:h-72"
+                className="h-full w-full object-cover object-center"
               />
             </div>
           ) : (
