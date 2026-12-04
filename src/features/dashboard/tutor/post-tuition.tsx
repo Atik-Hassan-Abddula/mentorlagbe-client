@@ -209,11 +209,17 @@ export function PostTuition() {
 
       setTuitionForm(initialTuitionForm);
     } catch (err) {
-      setTuitionError(
+      const errorMessage =
         err instanceof Error
           ? err.message
-          : "Could not create tuition. Please try again.",
-      );
+          : "Could not create tuition. Please try again.";
+
+      if (errorMessage.includes("FREE_PLAN_LIMIT")) {
+        router.push("/pricing");
+        return;
+      }
+
+      setTuitionError(errorMessage);
     } finally {
       setIsCreatingTuition(false);
     }
