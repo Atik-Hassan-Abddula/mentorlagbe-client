@@ -126,7 +126,7 @@ export default function PaymentSuccessPage() {
             </p>
 
             <Link
-              href="/dashboard"
+              href="/dashboard/tutor"
               className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold transition hover:bg-blue-700"
             >
               Go to Dashboard
@@ -151,7 +151,7 @@ export default function PaymentSuccessPage() {
             </p>
 
             <Link
-              href="/dashboard"
+              href="/dashboard/tutor"
               className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold transition hover:bg-blue-700"
             >
               Go to Dashboard
