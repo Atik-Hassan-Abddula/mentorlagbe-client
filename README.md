@@ -1,143 +1,134 @@
 
-# ⚙️ MentorLagbe — Server
 
-<p align="center">
-  <strong>Powering Smarter Connections Between Students and Tutors.</strong>
-</p>
+# 🎓 MentorLagbe — Client
 
-<p align="center">
-  A REST API backend for the MentorLagbe tuition management platform.
-</p>
+\<p align="center">   \<strong>Find the Right Tutor. Build a Brighter Future.\</strong> \</p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
-  <img src="https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js" />
-  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
-</p>
+\<p align="center">   A modern tuition management platform connecting students with qualified tutors. \</p>
+
+\<p align="center">   \<img src="[https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge\&logo=next.js)" alt="Next.js" />   \<img src="[https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge\&logo=react)" alt="React" />   \<img src="[https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge\&logo=typescript\&logoColor=white)" alt="TypeScript" />   \<img src="[https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge\&logo=tailwind-css\&logoColor=white)" alt="Tailwind CSS" /> \</p>
 
 ---
 
-## 🌐 Live API
+## 🌐 Live Application
 
-**Backend URL:** https://mentor-server-ten.vercel.app
+**Live Website:** [https://mentorlagbe-client.vercel.app](https://mentorlagbe-client.vercel.app)
 
 ## 📖 About the Project
 
-MentorLagbe Server is the backend service responsible for the platform's core business logic, database operations, authentication, authorization, tuition management, applications, and subscription payments.
+MentorLagbe is a modern tuition management platform designed to make finding tutors and managing tuition opportunities easier.
 
-It provides REST API functionality for the MentorLagbe frontend and manages communication between users, the database, and external services.
+The platform connects students who need academic support with tutors who are looking for teaching opportunities. It provides role-based dashboards, tuition management, application management, and subscription-based premium features.
 
-The backend is developed with TypeScript and Express.js, using MongoDB for data persistence.
+The interface is built with a focus on usability, responsiveness, and a smooth user experience.
 
-## ✨ Core Responsibilities
+## ✨ Key Features
 
-- User authentication and authorization.
-- Student, Tutor, and Admin role management.
-- Tuition creation and management.
-- Student application management.
-- Admin operations.
-- Subscription and payment processing.
-- Stripe webhook event handling.
-- Secure database operations.
-- API request validation and error handling.
+### 👨‍🎓 Student
+
+- Browse available tuition opportunities.
+- Search and explore tuition details.
+- Apply for suitable tuition posts.
+- Manage submitted applications.
+- Access a personalized student dashboard.
+
+### 👨‍🏫 Tutor
+
+- Create and manage tuition posts.
+- View student applications.
+- Manage tuition opportunities.
+- Access a personalized tutor dashboard.
+- Upgrade to a premium subscription.
+
+### 🛡️ Admin
+
+- Access the admin dashboard.
+- Manage users and platform activities.
+- Review and manage tuition posts.
+- Monitor platform transactions.
+
+### ⚡ Platform Features
+
+- Role-based access control.
+- Responsive user interface.
+- Authentication and protected routes.
+- Subscription and payment integration.
+- Form validation and notifications.
+- Custom animated 404 page.
 
 ## 🧰 Technology Stack
 
-| Technology | Purpose |
-|---|---|
-| Node.js | JavaScript runtime |
-| Express.js | Backend framework |
-| TypeScript | Type safety |
-| MongoDB | NoSQL database |
+| Technology        | Purpose                    |
+| ----------------- | -------------------------- |
+| Next.js 16        | Frontend framework         |
+| React 19          | UI development             |
+| TypeScript        | Type safety                |
+| Tailwind CSS      | Styling                    |
+| shadcn/ui         | UI components              |
+| Lucide React      | Icons                      |
+| Sonner            | Notifications              |
+| Stripe            | Subscription payments      |
 | Better Auth / JWT | Authentication integration |
-| Stripe | Payment processing |
-| ImgBB | Image hosting integration |
-| dotenv | Environment configuration |
-
-## 🗄️ Database Collections
-
-The application uses MongoDB collections to organize platform data.
-
-| Collection | Responsibility |
-|---|---|
-| `users` | User profiles, roles, and subscription plans |
-| `tuitions` | Tuition posts and related information |
-| `applications` | Student applications and application status |
-| `payments` | Payment and subscription transaction records |
-
-## 🔐 Authentication & Authorization
-
-MentorLagbe supports role-based access for three types of users:
-
-| Role | Access |
-|---|---|
-| Student | Browse tuition posts and manage applications |
-| Tutor | Create tuition posts and manage applicants |
-| Admin | Manage users, tuition posts, and platform activities |
-
-Protected API routes use authentication and authorization middleware to verify access permissions before executing protected operations.
-
-## 💳 Stripe Payment Integration
-
-Stripe handles subscription checkout and payment processing.
-
-### Payment Workflow
-
-1. An authenticated user requests a checkout session.
-2. The backend creates a Stripe Checkout Session.
-3. The user completes the payment through Stripe.
-4. Stripe sends webhook events to the backend.
-5. The backend verifies webhook signatures.
-6. Payment records are processed and stored.
-7. The user's subscription plan is updated after a successful payment.
-
-**Security:** Payment status must be verified on the server. Client-side payment information is never considered sufficient proof of a successful transaction.
 
 ## 📂 Project Structure
 
 ```text
-mentorlagbe-server/
+mentorlagbe-client/
+│
+├── public/
 │
 ├── src/
-│   ├── config/
-│   ├── controllers/
-│   ├── middlewares/
-│   ├── routes/
-│   ├── services/
-│   ├── types/
-│   ├── utils/
-│   └── server.ts
+│   ├── app/
+│   │   ├── dashboard/
+│   │   │   ├── admin/
+│   │   │   ├── student/
+│   │   │   └── tutor/
+│   │   │
+│   │   ├── login/
+│   │   ├── sign-in/
+│   │   ├── sign-up/
+│   │   ├── signup/
+│   │   ├── pricing/
+│   │   ├── tuitions/
+│   │   ├── payment/
+│   │   ├── not-found.tsx
+│   │   └── page.tsx
+│   │
+│   ├── components/
+│   ├── features/
+│   ├── hooks/
+│   ├── lib/
+│   └── types/
 │
-├── .env
+├── .env.local
+├── next.config.ts
 ├── package.json
 ├── tsconfig.json
 └── README.md
 ```
 
-*This is a conceptual structure. Keep the folder names aligned with the actual backend repository.*
+*The structure above is a high-level overview; actual folders may vary as the project evolves.*
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-Install the following:
+Make sure you have installed:
 
 - Node.js
 - npm
-- MongoDB
 - Git
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_SERVER_REPOSITORY_URL
+git clone YOUR_CLIENT_REPOSITORY_URL
 ```
 
 ### 2. Navigate to the project
 
 ```bash
-cd mentorlagbe-server
+cd mentorlagbe-client
 ```
 
 ### 3. Install dependencies
@@ -148,22 +139,11 @@ npm install
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the backend project root.
+Create a `.env.local` file in the project root.
 
-Add the environment variables required by your application.
+Add the frontend environment variables required by your project. Check the API configuration and existing environment setup for the exact variable names.
 
-Typical configuration categories include:
-
-| Configuration | Purpose |
-|---|---|
-| MongoDB connection | Database connectivity |
-| Client URL | Frontend origin |
-| Authentication secrets | Secure authentication |
-| Stripe credentials | Payment processing |
-| Stripe webhook secret | Webhook signature verification |
-| Image hosting credentials | Image uploads |
-
-Use the exact variable names defined in your backend environment configuration. Never publish actual secret values.
+**Important:** Never commit secret keys or private credentials.
 
 ### 5. Start the development server
 
@@ -171,17 +151,21 @@ Use the exact variable names defined in your backend environment configuration. 
 npm run dev
 ```
 
-Use the development URL printed by the server in your terminal.
+Open:
+
+```text
+http://localhost:3000
+```
 
 ## 🏗️ Production Build
 
-Run TypeScript validation:
+Check the TypeScript code:
 
 ```bash
 npx tsc --noEmit
 ```
 
-Compile the backend:
+Create a production build:
 
 ```bash
 npm run build
@@ -190,54 +174,56 @@ npm run build
 Start the production server:
 
 ```bash
-npm start
+npm run start
 ```
 
-*The available commands depend on the scripts defined in `package.json`.*
+## 🗺️ Main Application Routes
 
-## 🔌 API Architecture
+| Route                | Description                  |
+| -------------------- | ---------------------------- |
+| `/`                  | Home page                    |
+| `/tuitions`          | Browse tuition opportunities |
+| `/tuitions/[id]`     | Tuition details              |
+| `/pricing`           | Subscription plans           |
+| `/login`             | Login                        |
+| `/sign-in`           | Sign in                      |
+| `/sign-up`           | Sign up                      |
+| `/signup/student`    | Student registration         |
+| `/signup/tutor`      | Tutor registration           |
+| `/dashboard/student` | Student dashboard            |
+| `/dashboard/tutor`   | Tutor dashboard              |
+| `/dashboard/admin`   | Admin dashboard              |
+| `/payment/success`   | Payment success              |
+| `/payment/cancel`    | Payment cancellation         |
 
-The backend exposes REST API endpoints consumed by the frontend.
+## 💳 Payment Integration
 
-The API is organized around these main resources:
+MentorLagbe integrates Stripe for subscription payments.
 
-| Resource | Responsibility |
-|---|---|
-| Authentication | Registration, login, and session verification |
-| Users | User profiles and role management |
-| Tuitions | Tuition creation, retrieval, updates, and deletion |
-| Applications | Student applications and tutor review |
-| Payments | Checkout, verification, and transaction management |
-| Admin | Platform administration |
+The client application communicates with the backend to create checkout sessions and verify payment status.
 
-For exact endpoint paths, HTTP methods, request bodies, and response formats, refer to the route files in `src/routes/`.
+Payment verification and subscription updates must be handled securely by the backend.
 
-## 🌍 Deployment
+## 🚀 Deployment
 
-**Production API:** https://mentor-server-ten.vercel.app
+The frontend is deployed on Vercel.
 
-The backend is deployed as a production API service.
+**Live URL:** [https://mentorlagbe-client.vercel.app](https://mentorlagbe-client.vercel.app)
 
-Before deployment:
+For production deployment:
 
-1. Install production dependencies.
-2. Configure environment variables.
-3. Verify the MongoDB connection.
-4. Configure the frontend origin.
-5. Configure Stripe webhook settings.
-6. Build and deploy the application.
-7. Test the deployed API endpoints.
+1. Push the latest code to your Git repository.
+2. Import the repository into Vercel.
+3. Configure the required environment variables.
+4. Deploy the application.
 
-## 🛡️ Security Practices
+## 🔐 Security Notes
 
-- Keep API secrets inside environment variables.
-- Validate incoming request data.
-- Protect private routes with authentication middleware.
-- Enforce role-based authorization.
-- Verify Stripe webhook signatures.
-- Never trust client-provided payment status.
-- Handle database errors safely.
-- Avoid exposing sensitive information in API responses.
+- Never expose private API keys.
+- Keep sensitive environment variables out of Git.
+- Protect dashboard routes.
+- Validate user input.
+- Never trust client-side role or payment information without server verification.
 
 ## 👨‍💻 Developer
 
@@ -250,10 +236,6 @@ Junior Full-Stack Web Developer
 
 ---
 
-<p align="center">
-  Built with ❤️ using Node.js, Express.js, TypeScript, and MongoDB.
-</p>
+\<p align="center">   Built with ❤️ for better learning opportunities. \</p>
 
-<p align="center">
-  © 2026 MentorLagbe. All rights reserved.
-</p>
+\<p align="center">   © 2026 MentorLagbe. All rights reserved. \</p>
